@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "common/uma_census.h"
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/elf_info.h"
@@ -102,6 +103,9 @@ bool MemoryManager::TryWriteBacking(void* address, const void* data, u64 size) {
         const u64 offset_in_page = virtual_addr % GUEST_PAGE_SIZE;
         const u64 copy_size = std::min<u64>(GUEST_PAGE_SIZE - offset_in_page, size);
         if (auto* entry = backing_pages.find(page); entry && *entry) {
+            UmaCensus::Emit(UmaCensus::Kind::BackingWrite, virtual_addr, copy_size, 0, 0, 0,
+                            u64(*entry + offset_in_page - impl.BackingBase()),
+                            UmaCensus::origin_tag, UmaCensus::origin_packet, 2);
             std::memcpy(*entry + offset_in_page, src, copy_size);
             written = true;
         }
@@ -357,7 +361,9 @@ s32 MemoryManager::UnmapMemory(VAddr addr, u64 size) {
     std::scoped_lock lk{vm_map.lock};
     size = Common::AlignUpPow2((addr & (PAGE_SIZE - 1)) + size, PAGE_SIZE);
     addr = Common::AlignDownPow2(addr, PAGE_SIZE);
-    return vm_map.Delete(addr, addr + size);
+    const s32 result = vm_map.Delete(addr, addr + size);
+    UmaCensus::Emit(UmaCensus::Kind::UnmapCall, addr, size, 0, 0, 0, 1);
+    return result;
 }
 
 s32 MemoryManager::QueryProtection(VAddr addr, VAddr* out_start, VAddr* out_end, u32* out_prot,

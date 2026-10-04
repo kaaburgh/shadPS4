@@ -153,6 +153,7 @@ void TextureCache::DownloadImageMemory(ImageId image_id, DownloadMemoryFlags fla
         runtime.GetStagingPool().Request(copy_size, MemoryType::HostCached, 16, !is_sync);
 
     tile_manager.TileImage(image, buffer_copies, download.buffer, download.offset);
+    scheduler.Census(UmaCensus::Kind::Readback, image_addr, copy_size, 3);
 
     const auto write_data = [this, image_addr, copy_size, download, discard_buffer_cache, is_sync] {
         download.Invalidate();
@@ -169,7 +170,8 @@ void TextureCache::DownloadImageMemory(ImageId image_id, DownloadMemoryFlags fla
     if (is_priority) {
         scheduler.DeferPriorityOperation(std::move(write_data));
     } else if (is_sync) {
-        scheduler.Finish();
+        scheduler.Finish(3);
+        UmaCensus::OriginScope census_origin{3};
         write_data();
     } else {
         scheduler.DeferOperation(std::move(write_data));

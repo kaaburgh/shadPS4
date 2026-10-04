@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "common/uma_census.h"
 #include "common/assert.h"
 #include "common/elf_info.h"
 #include "core/libraries/kernel/orbis_error.h"
@@ -12,6 +13,56 @@
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
 namespace Core {
+
+namespace {
+// UMA E0 census: codes of the pre-rewrite VMAType, so tools/uma_e0 keeps reading captures.
+u32 CensusType(const VmMapEntry& entry) {
+    if (!entry.object) {
+        return 1; // Reserved
+    }
+    switch (entry.object->type) {
+    case VmObjectType::Device:
+        return entry.object->IsDmem() ? 2 : 9; // Direct, System
+    case VmObjectType::Default:
+        return True(entry.eflags & VmEntryFlags::GrowsDown) ? 6 : 3; // Stack, Flexible
+    case VmObjectType::Blockpool:
+        return 4; // Pooled
+    case VmObjectType::Vnode:
+        return 8; // File
+    case VmObjectType::Self:
+        return 7; // Code
+    default:
+        return 9;
+    }
+}
+
+void CensusMap(const VmMapEntry& entry, VAddr addr, u64 size, u64 flags) {
+    if (!UmaCensus::Enabled() || !entry.object) {
+        return;
+    }
+    const auto epoch = UmaCensus::NewId();
+    const u32 type = CensusType(entry);
+    UmaCensus::Emit(UmaCensus::Kind::Map, addr, size, epoch, 0, 0, u64(entry.protection), flags,
+                    std::hash<std::string>{}(entry.name), type);
+    const auto piece = [&](u64 phys_addr, u64 piece_size, u64 map_offset) {
+        UmaCensus::Emit(UmaCensus::Kind::Piece, addr + map_offset, piece_size, epoch, 0, 0,
+                        phys_addr, 0, entry.object->IsDmem() ? 1 : 3, type);
+    };
+    if (entry.object->type == VmObjectType::Device) {
+        piece(entry.offset + (addr - entry.start), size, 0);
+    } else if (entry.object->type == VmObjectType::Default) {
+        entry.object->ForEachBacking(entry.offset + (addr - entry.start), size, piece);
+    }
+}
+
+void CensusVma(const VmMapEntry& entry) {
+    if (UmaCensus::Enabled()) {
+        UmaCensus::Emit(UmaCensus::Kind::Vma, entry.start, entry.Size(), 0, 0, 0, u64(entry.protection),
+                        0, 0, CensusType(entry));
+    }
+}
+} // Anonymous namespace
+
 
 enum class VmFindSpace : u32 {
     None = 0,
@@ -356,6 +407,8 @@ s32 VmMap::MapMemory(VAddr* out_addr, u64 size, MemoryProt prot, MemoryProt max_
                 UNREACHABLE_MSG("Unknown vm object type {}", u32(object->type));
             }
 
+            CensusMap(*entry, addr, size, u64(flags));
+
             // Read-only file mappings cannot be registered with userfaultfd in writeprotect mode.
             const bool read_only_file =
                 object->type == VmObjectType::Vnode && prot == MemoryProt::CpuRead;
@@ -371,6 +424,7 @@ s32 VmMap::MapMemory(VAddr* out_addr, u64 size, MemoryProt prot, MemoryProt max_
         if (False(eflags & VmEntryFlags::NoCoalesce) && False(flags & MemoryMapFlags::Stack)) {
             SimplifyEntry(entry);
         }
+        CensusVma(*entry);
 
         if (entry->IsGpuMapping() && !entry->IsBlockpool()) {
             rasterizer->MapMemory(addr, size);
@@ -499,6 +553,8 @@ s32 VmMap::Delete(VAddr start, VAddr end) {
             if (entry->object && entry->object->IsDmem()) {
                 dmem.RmapDelete(this, entry->start, entry->end, entry->offset);
             }
+            UmaCensus::Emit(UmaCensus::Kind::Unmap, entry->start, entry->Size(), 0, 0, 0,
+                            CensusType(*entry), u64(entry->protection), UmaCensus::origin_tag);
             u64 size_to_unmap = entry->Size();
             const VAddr unmapped_addr = impl.Unmap(entry->start, &size_to_unmap);
             if (rasterizer) {
@@ -552,6 +608,8 @@ bool VmMap::UnmapFromGpu(const std::vector<std::pair<VAddr, u64>>& ranges) {
 s32 VmMap::Protect(DmemManager& dmem, VAddr start, VAddr end, MemoryProt new_prot, bool set_max) {
     start = std::max(start, m_min_offset);
     end = std::min(end, m_max_offset);
+    UmaCensus::Emit(UmaCensus::Kind::Protect, start, end - start, 0, 0, 0, u64(new_prot),
+                    set_max ? 1 : 0);
 
     if (True(new_prot & MemoryProt::CpuWrite)) {
         new_prot |= MemoryProt::CpuRead;
