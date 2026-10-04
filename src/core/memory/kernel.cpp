@@ -117,26 +117,32 @@ bool MemoryManager::TryWriteBacking(void* address, const void* data, u64 size) {
     return written;
 }
 
-bool MemoryManager::TryWriteCompletion(VAddr address, u64 value, u32 size, bool direct) {
+Common::CheckedWriteResult MemoryManager::TryWriteCompletion(VAddr address, u64 value, u32 size,
+                                                             bool direct) {
     if ((size != 4 && size != 8) || address > UINT64_MAX - size) {
-        return false;
+        return Common::CheckedWriteResult::Invalid;
     }
     // The map stays shared while the value is stored, so no mapping of the destination can
-    // change in between. The GPU fault and tracking paths do not take the map lock.
-    std::shared_lock lk{vm_map.lock};
+    // change in between. The GPU fault and tracking paths do not take the map lock. A VMM
+    // mutator can hold the map while it waits for the CP, so never block on it here: the CP
+    // pumps its messages and retries (Common::WriteWithCpProgress).
+    std::shared_lock lk{vm_map.lock, std::try_to_lock};
+    if (!lk.owns_lock()) {
+        return Common::CheckedWriteResult::Busy;
+    }
     if (!IsValidMapping(address, size)) {
-        return false;
+        return Common::CheckedWriteResult::Invalid;
     }
     for (VAddr at = address; at < address + size;) {
         const auto [entry, found] = vm_map.LookupEntryReadOnly(at);
         if (!found || !entry->object || False(entry->protection & MemoryProt::CpuWrite)) {
-            return false;
+            return Common::CheckedWriteResult::Invalid;
         }
         at = std::min<VAddr>(address + size, entry->end);
     }
     if (direct) {
         std::memcpy(reinterpret_cast<void*>(address), &value, size);
-        return true;
+        return Common::CheckedWriteResult::Stored;
     }
     // Validate the entire destination before making any part visible: a scalar write can
     // cross a guest page and so a physical segment.
@@ -147,7 +153,7 @@ bool MemoryManager::TryWriteCompletion(VAddr address, u64 value, u32 size, bool 
                                                          GUEST_PAGE_SIZE) {
         const auto* entry = backing_pages.find(at >> GUEST_PAGE_BITS);
         if (!entry || !*entry || count == pieces.size()) {
-            return false;
+            return Common::CheckedWriteResult::Invalid;
         }
         pieces[count++] = *entry + at % GUEST_PAGE_SIZE;
     }
@@ -162,7 +168,7 @@ bool MemoryManager::TryWriteCompletion(VAddr address, u64 value, u32 size, bool 
         source += bytes;
         at += bytes;
     }
-    return true;
+    return Common::CheckedWriteResult::Stored;
 }
 
 s32 MemoryManager::MapDirectMemory(VAddr* out_addr, u64 size, DmemMemoryType mtype, MemoryProt prot,
