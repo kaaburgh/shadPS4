@@ -94,17 +94,21 @@ TextureCache::TextureCache(const Vulkan::Instance& instance_, Vulkan::Scheduler&
 
 TextureCache::~TextureCache() = default;
 
-void TextureCache::ProcessDownloadImages() {
+std::optional<VideoCore::Sync::CompletedPrefix> TextureCache::ProcessDownloadImages() {
     std::unique_lock lk{download_images_mutex};
     if (download_images.empty()) {
-        return;
+        return std::nullopt;
     }
     for (const ImageId image_id : download_images) {
         DownloadImageMemory(image_id);
     }
     download_images.clear();
-    scheduler.Finish();
+    // The downloads were recorded asynchronously; one finish covers them, and its proof is
+    // the completion every write-back below depends on.
+    const auto completed = scheduler.FinishAndGetCompletedPrefix(3);
+    UmaCensus::OriginScope census_origin{3};
     scheduler.PopPendingOperations();
+    return completed;
 }
 
 void TextureCache::DownloadImageMemory(ImageId image_id, DownloadMemoryFlags flags) {

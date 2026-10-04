@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <array>
 #include "common/uma_census.h"
 #include "common/alignment.h"
 #include "common/assert.h"
@@ -114,6 +115,54 @@ bool MemoryManager::TryWriteBacking(void* address, const void* data, u64 size) {
         src += copy_size;
     }
     return written;
+}
+
+bool MemoryManager::TryWriteCompletion(VAddr address, u64 value, u32 size, bool direct) {
+    if ((size != 4 && size != 8) || address > UINT64_MAX - size) {
+        return false;
+    }
+    // The map stays shared while the value is stored, so no mapping of the destination can
+    // change in between. The GPU fault and tracking paths do not take the map lock.
+    std::shared_lock lk{vm_map.lock};
+    if (!IsValidMapping(address, size)) {
+        return false;
+    }
+    for (VAddr at = address; at < address + size;) {
+        const auto [entry, found] = vm_map.LookupEntryReadOnly(at);
+        if (!found || !entry->object || False(entry->protection & MemoryProt::CpuWrite)) {
+            return false;
+        }
+        at = std::min<VAddr>(address + size, entry->end);
+    }
+    if (direct) {
+        std::memcpy(reinterpret_cast<void*>(address), &value, size);
+        return true;
+    }
+    // Validate the entire destination before making any part visible: a scalar write can
+    // cross a guest page and so a physical segment.
+    const auto& backing_pages = impl.BackingPages();
+    std::array<u8*, 2> pieces{};
+    u32 count = 0;
+    for (VAddr at = address; at < address + size; at = Common::AlignDown(at, GUEST_PAGE_SIZE) +
+                                                         GUEST_PAGE_SIZE) {
+        const auto* entry = backing_pages.find(at >> GUEST_PAGE_BITS);
+        if (!entry || !*entry || count == pieces.size()) {
+            return false;
+        }
+        pieces[count++] = *entry + at % GUEST_PAGE_SIZE;
+    }
+    const auto* source = reinterpret_cast<const u8*>(&value);
+    VAddr at = address;
+    for (u32 i = 0; i < count; ++i) {
+        const u64 bytes = std::min<u64>(address + size - at, GUEST_PAGE_SIZE - at % GUEST_PAGE_SIZE);
+        UmaCensus::Emit(UmaCensus::Kind::BackingWrite, at, bytes, 0, 0, 0,
+                        u64(pieces[i] - impl.BackingBase()), UmaCensus::origin_tag,
+                        UmaCensus::origin_packet, 2);
+        std::memcpy(pieces[i], source, bytes);
+        source += bytes;
+        at += bytes;
+    }
+    return true;
 }
 
 s32 MemoryManager::MapDirectMemory(VAddr* out_addr, u64 size, DmemMemoryType mtype, MemoryProt prot,
