@@ -495,8 +495,11 @@ struct PM4CmdEventWriteEop {
         }
 
         switch (int_sel.Value()) {
-        case InterruptSelect::None: {
-            // No interrupt
+        case InterruptSelect::None:
+            [[fallthrough]];
+        case InterruptSelect::DataAfterWriteConfirm: {
+            // No interrupt. INT_SEL=3 (SEND_DATA_AFTER_WR_CONFIRM) writes the data, done above,
+            // after write confirmation and sends no interrupt.
             break;
         }
         case InterruptSelect::IrqOnly:
