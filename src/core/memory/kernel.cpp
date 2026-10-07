@@ -94,6 +94,26 @@ void MemoryManager::CopySparseMemory(VAddr virtual_addr, u8* dest, u64 size) {
     }
 }
 
+std::optional<PAddr> MemoryManager::GetContiguousBacking(VAddr virtual_addr, u64 size) const {
+    if (size == 0 || virtual_addr > UINT64_MAX - size) {
+        return std::nullopt;
+    }
+    const auto& backing_pages = impl.BackingPages();
+    const u64 first_page = virtual_addr >> GUEST_PAGE_BITS;
+    const u64 last_page = (virtual_addr + size - 1) >> GUEST_PAGE_BITS;
+    const auto* first = backing_pages.find(first_page);
+    if (!first || !*first) {
+        return std::nullopt;
+    }
+    for (u64 page = first_page + 1; page <= last_page; ++page) {
+        const auto* entry = backing_pages.find(page);
+        if (!entry || *entry != *first + ((page - first_page) << GUEST_PAGE_BITS)) {
+            return std::nullopt;
+        }
+    }
+    return static_cast<PAddr>(*first - impl.BackingBase()) + virtual_addr % GUEST_PAGE_SIZE;
+}
+
 bool MemoryManager::TryWriteBacking(void* address, const void* data, u64 size) {
     const auto& backing_pages = impl.BackingPages();
     VAddr virtual_addr = std::bit_cast<VAddr>(address);
