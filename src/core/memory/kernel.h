@@ -6,6 +6,7 @@
 #include <bit>
 #include <cstring>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -106,6 +107,10 @@ public:
         }
         return size <= vm_map.MaxOffset() - virtual_addr;
     }
+
+    /// Returns the offset into the physical backing of [virtual_addr, virtual_addr + size) when
+    /// the whole range is mapped to one contiguous piece of it, as seen by CopySparseMemory.
+    std::optional<PAddr> GetContiguousBacking(VAddr virtual_addr, u64 size) const;
 
     bool TryWriteBacking(void* address, const void* data, u64 size);
     // Checked CP scalar publication. Direct VA mode retains CPU tracking/fault behavior;
