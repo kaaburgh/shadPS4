@@ -395,6 +395,7 @@ private:
     IR::F32 LegacyMul(const IR::F32& a, const IR::F32& b);
     IR::U32 ClampFieldWidth(const IR::U32& offset, const IR::U32& width);
     IR::F32 TruncateToF16(const IR::F32& value);
+    IR::U32 LdsAppendConsume(u32 address, bool consume);
 
     void ExportRenderTarget(const GcnInst& inst);
     void ExportDepth(const GcnInst& inst);
