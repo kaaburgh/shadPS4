@@ -1,0 +1,13 @@
+#version 460
+#include "common.glsl"
+layout(local_size_x = 256) in;
+// read-only bandwidth: out[gid] = xor of src[i] (uvec4) over the grid-stride walk
+layout(push_constant) uniform P { uint64_t src; uint64_t out_; uint n; uint pad; } p;
+void main() {
+    U4 s = U4(p.src);
+    uint stride = gl_NumWorkGroups.x * 256u;
+    uvec4 acc = uvec4(0);
+    for (uint i = gl_GlobalInvocationID.x; i < p.n; i += stride) acc ^= s.v[i];
+    U32 o = U32(p.out_);
+    o.v[gl_GlobalInvocationID.x] = acc.x ^ acc.y ^ acc.z ^ acc.w;
+}

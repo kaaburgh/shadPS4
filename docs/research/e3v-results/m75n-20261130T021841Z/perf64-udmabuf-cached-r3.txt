@@ -1,0 +1,67 @@
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=udmabuf mem=cached metric=create_map_us value=8229.7020 unit=us size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.1366 unit=GiB/s size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=25.5714 unit=GiB/s size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=4611.9710 unit=us size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=destroy_us value=1431.6090 unit=us size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=16.2500 unit=MiB size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.0312 unit=MiB size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=16.0625 unit=MiB size_mib=16 rep=0
+PERF backend=udmabuf mem=cached metric=create_map_us value=6367.2860 unit=us size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.7676 unit=GiB/s size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=26.0606 unit=GiB/s size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=6020.1060 unit=us size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=destroy_us value=1351.0081 unit=us size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=16.0000 unit=MiB size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.0273 unit=MiB size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=16.0000 unit=MiB size_mib=16 rep=1
+PERF backend=udmabuf mem=cached metric=create_map_us value=6391.9120 unit=us size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.9084 unit=GiB/s size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=25.4139 unit=GiB/s size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=3725.0320 unit=us size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=destroy_us value=1377.6180 unit=us size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=16.0000 unit=MiB size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.0273 unit=MiB size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=16.0000 unit=MiB size_mib=16 rep=2
+PERF backend=udmabuf mem=cached metric=create_map_us value=24026.9860 unit=us size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.8178 unit=GiB/s size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=25.8841 unit=GiB/s size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=8314.9410 unit=us size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=destroy_us value=5403.4230 unit=us size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.1211 unit=MiB size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=64.0000 unit=MiB size_mib=64 rep=0
+PERF backend=udmabuf mem=cached metric=create_map_us value=25340.9440 unit=us size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.6212 unit=GiB/s size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=25.8175 unit=GiB/s size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=12859.1660 unit=us size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=destroy_us value=5399.4250 unit=us size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.1211 unit=MiB size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=64.0000 unit=MiB size_mib=64 rep=1
+PERF backend=udmabuf mem=cached metric=create_map_us value=26340.6250 unit=us size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=first_touch_gbps value=3.6167 unit=GiB/s size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=second_touch_gbps value=22.6057 unit=GiB/s size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=first_gpu_submit_us value=17893.9880 unit=us size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=destroy_us value=5736.0850 unit=us size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=vram_delta_mib value=0.1211 unit=MiB size_mib=64 rep=2
+PERF backend=udmabuf mem=cached metric=rss_delta_mib value=64.0000 unit=MiB size_mib=64 rep=2
+UDMABUF_CREATE: Invalid argument
+PERF backend=udmabuf mem=cached metric=alloc_failed value=256.0000 unit=MiB 
+PERF backend=udmabuf mem=cached metric=alloc_skipped value=512.0000 unit=MiB mem_available_mib=1461
+PERF backend=udmabuf mem=cached metric=alloc_skipped value=1024.0000 unit=MiB mem_available_mib=1461
+PERF backend=udmabuf mem=cached metric=alias_map_16k_us value=2.5050 unit=us p90=3.38
+PERF backend=udmabuf mem=cached metric=alias_map_4m_us value=2.6250 unit=us 
+PERF backend=udmabuf mem=cached metric=alias_first_access_per_page_us value=0.1717 unit=us 
+PERF backend=udmabuf mem=cached metric=cpu_read_gbps value=17.2800 unit=GiB/s bytes_mib=32 min=14.304 max=17.280
+PERF backend=udmabuf mem=cached metric=cpu_write_gbps value=25.9553 unit=GiB/s bytes_mib=32
+PERF backend=udmabuf mem=cached metric=cpu_copy_gbps value=10.6337 unit=GiB/s bytes_mib=32
+PERF backend=udmabuf mem=cached metric=cpu_load_latency_ns value=123.3451 unit=ns span_mib=64
+PERF backend=udmabuf mem=cached metric=gpu_copy_gbps value=15.0414 unit=GiB/s bytes_mib=32 (read+write)
+PERF backend=udmabuf mem=cached metric=gpu_write_gbps value=17.0430 unit=GiB/s bytes_mib=64
+PERF backend=udmabuf mem=cached metric=gpu_read_gbps value=24.4677 unit=GiB/s bytes_mib=62
+PERF backend=udmabuf mem=cached metric=submit_call_us value=11.8720 unit=us p90=24.69 p99=28.51
+PERF backend=udmabuf mem=cached metric=submit_roundtrip_us value=89.8980 unit=us p90=98.09 p99=106.59 bad=0
+RESULT backend=udmabuf mem=cached test=C5_inflight_pingpong status=INFO no round completed, gpu_done=1 spins=4000000 budget_out=1
+exit=0 loadavg 1.68 2.35 2.07 5/353 583141

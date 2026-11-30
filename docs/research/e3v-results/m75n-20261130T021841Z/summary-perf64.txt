@@ -1,0 +1,276 @@
+export   cached alias_first_access_per_page_us                            median=     0.514 n=3 0.458..0.548
+export   cached alias_map_16k_us                                          median=     4.408 n=3 4.088..4.789
+export   cached alias_map_4m_us                                           median=     5.129 n=3 4.028..5.470
+export   cached cpu_copy_gbps                                             median=    10.467 n=3 10.220..10.564
+export   cached cpu_load_latency_ns                                       median=   127.263 n=3 126.047..127.442
+export   cached cpu_read_gbps                                             median=    15.518 n=3 15.432..16.654
+export   cached cpu_write_gbps                                            median=    25.539 n=3 24.476..27.749
+export   cached create_map_us                    size_mib=1024            median=152945.744 n=9 149340.326..159555.755
+export   cached create_map_us                    size_mib=16              median=  2139.745 n=9 2058.222..2339.358
+export   cached create_map_us                    size_mib=256             median= 36382.108 n=9 33863.795..40298.457
+export   cached create_map_us                    size_mib=512             median= 74846.043 n=9 71195.471..84163.851
+export   cached create_map_us                    size_mib=64              median=  9205.418 n=9 8740.748..9845.436
+export   cached destroy_us                       size_mib=1024            median= 13304.489 n=9 12661.977..15474.309
+export   cached destroy_us                       size_mib=16              median=   220.663 n=9 210.715..258.424
+export   cached destroy_us                       size_mib=256             median=  2601.839 n=9 2310.615..3628.501
+export   cached destroy_us                       size_mib=512             median=  6591.295 n=9 6198.511..7507.951
+export   cached destroy_us                       size_mib=64              median=   580.456 n=9 517.869..777.515
+export   cached first_gpu_submit_us              size_mib=1024            median=  1136.738 n=9 1103.716..1402.424
+export   cached first_gpu_submit_us              size_mib=16              median=   649.335 n=9 624.989..818.251
+export   cached first_gpu_submit_us              size_mib=256             median=  1123.542 n=9 1097.965..1245.451
+export   cached first_gpu_submit_us              size_mib=512             median=  1144.452 n=9 1116.359..1450.264
+export   cached first_gpu_submit_us              size_mib=64              median=   668.822 n=9 636.702..1171.081
+export   cached first_touch_gbps                 size_mib=1024            median=     5.921 n=9 5.152..6.590
+export   cached first_touch_gbps                 size_mib=16              median=     8.013 n=9 7.256..8.857
+export   cached first_touch_gbps                 size_mib=256             median=     7.664 n=9 5.410..8.831
+export   cached first_touch_gbps                 size_mib=512             median=     6.222 n=9 4.888..7.581
+export   cached first_touch_gbps                 size_mib=64              median=     8.638 n=9 7.174..9.135
+export   cached gpu_copy_gbps                                             median=    15.008 n=3 15.007..15.030
+export   cached gpu_read_gbps                                             median=    24.581 n=3 24.542..24.592
+export   cached gpu_write_gbps                                            median=    17.084 n=3 17.022..17.176
+export   cached gtt_delta_mib                    size_mib=1024            median=  1024.000 n=9 1024.000..1024.000
+export   cached gtt_delta_mib                    size_mib=16              median=    16.000 n=9 16.000..16.250
+export   cached gtt_delta_mib                    size_mib=256             median=   256.000 n=9 256.000..256.000
+export   cached gtt_delta_mib                    size_mib=512             median=   512.000 n=9 512.000..512.000
+export   cached gtt_delta_mib                    size_mib=64              median=    64.000 n=9 64.000..64.000
+export   cached rss_delta_mib                    size_mib=1024            median=     0.000 n=9 0.000..0.000
+export   cached rss_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.062
+export   cached rss_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+export   cached rss_delta_mib                    size_mib=512             median=     0.000 n=9 0.000..0.000
+export   cached rss_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+export   cached second_touch_gbps                size_mib=1024            median=    27.921 n=9 24.400..29.893
+export   cached second_touch_gbps                size_mib=16              median=    26.358 n=9 26.187..26.376
+export   cached second_touch_gbps                size_mib=256             median=    32.348 n=9 22.642..33.226
+export   cached second_touch_gbps                size_mib=512             median=    28.184 n=9 23.748..29.605
+export   cached second_touch_gbps                size_mib=64              median=    25.898 n=9 22.419..32.976
+export   cached submit_call_us                                            median=    11.742 n=3 11.652..11.752
+export   cached submit_roundtrip_us                                       median=    81.943 n=3 81.363..83.205
+export   cached vram_delta_mib                   size_mib=1024            median=     0.207 n=9 0.000..0.426
+export   cached vram_delta_mib                   size_mib=16              median=     0.000 n=9 0.000..0.000
+export   cached vram_delta_mib                   size_mib=256             median=     0.000 n=9 0.000..0.004
+export   cached vram_delta_mib                   size_mib=512             median=     0.000 n=9 0.000..0.000
+export   cached vram_delta_mib                   size_mib=64              median=     0.000 n=9 0.000..0.000
+gem      cached alias_first_access_per_page_us                            median=     0.459 n=3 0.425..0.462
+gem      cached alias_map_16k_us                                          median=     3.797 n=3 3.557..3.958
+gem      cached alias_map_4m_us                                           median=     3.967 n=3 3.867..4.708
+gem      cached cpu_copy_gbps                                             median=    10.605 n=3 10.383..10.925
+gem      cached cpu_load_latency_ns                                       median=   125.414 n=3 124.490..126.337
+gem      cached cpu_read_gbps                                             median=    16.767 n=3 16.703..17.141
+gem      cached cpu_write_gbps                                            median=    28.417 n=3 27.898..30.254
+gem      cached create_map_us                    size_mib=1024            median=155657.840 n=9 146546.919..161102.289
+gem      cached create_map_us                    size_mib=16              median=  2247.616 n=9 2184.599..2474.501
+gem      cached create_map_us                    size_mib=256             median= 35443.372 n=9 34311.413..35876.141
+gem      cached create_map_us                    size_mib=512             median= 73069.758 n=9 71858.892..74311.572
+gem      cached create_map_us                    size_mib=64              median=  8862.706 n=9 8750.376..8927.267
+gem      cached destroy_us                       size_mib=1024            median= 13687.907 n=9 12808.981..16186.262
+gem      cached destroy_us                       size_mib=16              median=   280.215 n=9 241.862..295.483
+gem      cached destroy_us                       size_mib=256             median=  2720.712 n=9 2565.761..2897.743
+gem      cached destroy_us                       size_mib=512             median=  6399.457 n=9 5995.110..6619.738
+gem      cached destroy_us                       size_mib=64              median=   563.384 n=9 543.207..597.317
+gem      cached first_gpu_submit_us              size_mib=1024            median=  1166.974 n=9 1125.777..1400.180
+gem      cached first_gpu_submit_us              size_mib=16              median=   648.875 n=9 617.566..809.205
+gem      cached first_gpu_submit_us              size_mib=256             median=  1126.127 n=9 1100.409..1435.967
+gem      cached first_gpu_submit_us              size_mib=512             median=  1134.112 n=9 1108.415..1305.884
+gem      cached first_gpu_submit_us              size_mib=64              median=   658.673 n=9 622.374..1059.042
+gem      cached first_touch_gbps                 size_mib=1024            median=     5.877 n=9 5.540..6.519
+gem      cached first_touch_gbps                 size_mib=16              median=     7.341 n=9 6.354..7.977
+gem      cached first_touch_gbps                 size_mib=256             median=     7.722 n=9 6.922..8.341
+gem      cached first_touch_gbps                 size_mib=512             median=     6.734 n=9 6.440..7.479
+gem      cached first_touch_gbps                 size_mib=64              median=     7.944 n=9 7.800..8.383
+gem      cached gpu_copy_gbps                                             median=    15.002 n=3 14.993..15.016
+gem      cached gpu_read_gbps                                             median=    24.606 n=3 23.592..24.683
+gem      cached gpu_write_gbps                                            median=    17.267 n=3 17.201..17.305
+gem      cached gtt_delta_mib                    size_mib=1024            median=  1024.000 n=9 1024.000..1024.000
+gem      cached gtt_delta_mib                    size_mib=16              median=    16.000 n=9 16.000..16.250
+gem      cached gtt_delta_mib                    size_mib=256             median=   256.000 n=9 256.000..256.000
+gem      cached gtt_delta_mib                    size_mib=512             median=   512.000 n=9 512.000..512.000
+gem      cached gtt_delta_mib                    size_mib=64              median=    64.000 n=9 64.000..64.000
+gem      cached rss_delta_mib                    size_mib=1024            median=     0.000 n=9 0.000..0.000
+gem      cached rss_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.062
+gem      cached rss_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+gem      cached rss_delta_mib                    size_mib=512             median=     0.000 n=9 0.000..0.000
+gem      cached rss_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+gem      cached second_touch_gbps                size_mib=1024            median=    28.241 n=9 23.239..30.223
+gem      cached second_touch_gbps                size_mib=16              median=    26.198 n=9 23.947..26.373
+gem      cached second_touch_gbps                size_mib=256             median=    32.763 n=9 31.893..33.332
+gem      cached second_touch_gbps                size_mib=512             median=    30.099 n=9 29.241..32.940
+gem      cached second_touch_gbps                size_mib=64              median=    26.227 n=9 26.041..33.728
+gem      cached submit_call_us                                            median=    11.722 n=3 11.721..11.842
+gem      cached submit_roundtrip_us                                       median=    82.394 n=3 80.882..96.541
+gem      cached vram_delta_mib                   size_mib=1024            median=     1.359 n=9 0.977..1.488
+gem      cached vram_delta_mib                   size_mib=16              median=     0.023 n=9 0.019..0.027
+gem      cached vram_delta_mib                   size_mib=256             median=     0.254 n=9 0.246..0.254
+gem      cached vram_delta_mib                   size_mib=512             median=     0.500 n=9 0.488..0.504
+gem      cached vram_delta_mib                   size_mib=64              median=     0.066 n=9 0.062..0.070
+local    cached alias_first_access_per_page_us                            median=     0.455 n=3 0.390..0.482
+local    cached alias_map_16k_us                                          median=    17.603 n=3 15.739..18.886
+local    cached alias_map_4m_us                                           median=    18.304 n=3 16.421..19.436
+local    cached alloc_skipped                                             median=  1024.000 n=5 512.000..1024.000
+local    cached cpu_copy_gbps                                             median=    10.342 n=3 9.985..10.434
+local    cached cpu_load_latency_ns                                       median=   127.664 n=3 125.578..129.841
+local    cached cpu_read_gbps                                             median=    14.495 n=3 11.443..15.547
+local    cached cpu_write_gbps                                            median=    26.259 n=3 23.102..27.296
+local    cached create_map_us                    size_mib=16              median=  2303.972 n=9 2128.233..2549.772
+local    cached create_map_us                    size_mib=256             median= 37401.386 n=9 32591.895..39863.704
+local    cached create_map_us                    size_mib=512             median= 72550.236 n=3 69986.709..73179.283
+local    cached create_map_us                    size_mib=64              median=  9397.146 n=9 8546.805..10145.047
+local    cached destroy_us                       size_mib=16              median=   167.643 n=9 144.320..220.182
+local    cached destroy_us                       size_mib=256             median=  1829.133 n=9 1151.184..2479.490
+local    cached destroy_us                       size_mib=512             median=  3409.731 n=3 3152.620..3870.975
+local    cached destroy_us                       size_mib=64              median=   449.081 n=9 339.816..474.187
+local    cached first_gpu_submit_us              size_mib=16              median=   643.896 n=9 592.038..827.699
+local    cached first_gpu_submit_us              size_mib=256             median=  1135.966 n=9 1091.372..1224.953
+local    cached first_gpu_submit_us              size_mib=512             median=  1124.915 n=3 1095.811..1143.079
+local    cached first_gpu_submit_us              size_mib=64              median=   660.777 n=9 628.646..1166.784
+local    cached first_touch_gbps                 size_mib=16              median=     8.179 n=9 7.122..9.213
+local    cached first_touch_gbps                 size_mib=256             median=     7.305 n=9 5.762..10.484
+local    cached first_touch_gbps                 size_mib=512             median=     7.756 n=3 7.133..8.394
+local    cached first_touch_gbps                 size_mib=64              median=     8.819 n=9 8.177..10.440
+local    cached gpu_copy_gbps                                             median=    15.020 n=3 14.994..15.053
+local    cached gpu_read_gbps                                             median=    24.777 n=3 23.554..24.896
+local    cached gpu_write_gbps                                            median=    17.234 n=3 16.737..17.266
+local    cached gtt_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..16.250
+local    cached gtt_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..192.000
+local    cached gtt_delta_mib                    size_mib=512             median=     0.000 n=3 0.000..256.000
+local    cached gtt_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..48.000
+local    cached rss_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.125
+local    cached rss_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+local    cached rss_delta_mib                    size_mib=512             median=     0.000 n=3 0.000..0.000
+local    cached rss_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+local    cached second_touch_gbps                size_mib=16              median=    26.165 n=9 22.656..26.391
+local    cached second_touch_gbps                size_mib=256             median=    29.573 n=9 22.293..33.163
+local    cached second_touch_gbps                size_mib=512             median=    32.141 n=3 24.246..32.914
+local    cached second_touch_gbps                size_mib=64              median=    26.069 n=9 22.552..33.514
+local    cached submit_call_us                                            median=    11.431 n=3 11.251..14.628
+local    cached submit_roundtrip_us                                       median=    82.845 n=3 77.555..86.822
+local    cached vram_delta_mib                   size_mib=16              median=     0.000 n=9 0.000..0.000
+local    cached vram_delta_mib                   size_mib=256             median=     0.000 n=9 0.000..0.070
+local    cached vram_delta_mib                   size_mib=512             median=     0.000 n=3 0.000..0.000
+local    cached vram_delta_mib                   size_mib=64              median=     0.000 n=9 0.000..0.000
+local    vram   alias_first_access_per_page_us                            median=     0.514 n=3 0.512..0.615
+local    vram   alias_map_16k_us                                          median=    13.586 n=3 13.396..15.910
+local    vram   alias_map_4m_us                                           median=    13.275 n=3 12.784..16.541
+local    vram   alloc_skipped                                             median=  1024.000 n=5 512.000..1024.000
+local    vram   cpu_copy_gbps                                             median=     0.107 n=3 0.107..0.107
+local    vram   cpu_load_latency_ns                                       median=   148.969 n=3 148.770..148.994
+local    vram   cpu_read_gbps                                             median=     0.113 n=3 0.113..0.113
+local    vram   cpu_write_gbps                                            median=    26.238 n=3 26.228..26.269
+local    vram   create_map_us                    size_mib=16              median=   156.463 n=9 103.894..208.139
+local    vram   create_map_us                    size_mib=256             median=   131.927 n=9 94.116..143.288
+local    vram   create_map_us                    size_mib=512             median=   175.108 n=3 172.523..176.510
+local    vram   create_map_us                    size_mib=64              median=    98.154 n=9 90.379..110.697
+local    vram   destroy_us                       size_mib=16              median=   159.058 n=9 139.782..225.552
+local    vram   destroy_us                       size_mib=256             median=  1480.641 n=9 1288.090..1812.913
+local    vram   destroy_us                       size_mib=512             median=  3756.570 n=3 3471.327..3769.434
+local    vram   destroy_us                       size_mib=64              median=   354.664 n=9 337.823..390.000
+local    vram   first_gpu_submit_us              size_mib=16              median=   607.247 n=9 452.917..788.867
+local    vram   first_gpu_submit_us              size_mib=256             median=   649.906 n=9 603.269..1725.158
+local    vram   first_gpu_submit_us              size_mib=512             median=  1266.090 n=3 1111.220..1439.864
+local    vram   first_gpu_submit_us              size_mib=64              median=   596.095 n=9 584.444..624.779
+local    vram   first_touch_gbps                 size_mib=16              median=     6.611 n=9 5.738..7.283
+local    vram   first_touch_gbps                 size_mib=256             median=     7.192 n=9 6.534..7.723
+local    vram   first_touch_gbps                 size_mib=512             median=     5.735 n=3 5.509..6.140
+local    vram   first_touch_gbps                 size_mib=64              median=     7.135 n=9 6.892..7.498
+local    vram   gpu_copy_gbps                                             median=    15.084 n=3 15.080..15.086
+local    vram   gpu_read_gbps                                             median=    24.408 n=3 22.987..24.482
+local    vram   gpu_write_gbps                                            median=    17.128 n=3 16.999..17.362
+local    vram   gtt_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.250
+local    vram   gtt_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+local    vram   gtt_delta_mib                    size_mib=512             median=     0.000 n=3 0.000..0.000
+local    vram   gtt_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+local    vram   rss_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.062
+local    vram   rss_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+local    vram   rss_delta_mib                    size_mib=512             median=     0.000 n=3 0.000..0.000
+local    vram   rss_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+local    vram   second_touch_gbps                size_mib=16              median=    26.085 n=9 23.948..26.381
+local    vram   second_touch_gbps                size_mib=256             median=    29.277 n=9 27.246..33.611
+local    vram   second_touch_gbps                size_mib=512             median=    29.270 n=3 29.109..31.201
+local    vram   second_touch_gbps                size_mib=64              median=    26.217 n=9 25.179..26.281
+local    vram   submit_call_us                                            median=    11.171 n=3 11.060..11.231
+local    vram   submit_roundtrip_us                                       median=    74.218 n=3 66.064..75.180
+local    vram   vram_delta_mib                   size_mib=16              median=     0.000 n=9 0.000..16.000
+local    vram   vram_delta_mib                   size_mib=256             median=     0.000 n=9 0.000..192.000
+local    vram   vram_delta_mib                   size_mib=512             median=     0.000 n=3 0.000..256.000
+local    vram   vram_delta_mib                   size_mib=64              median=     0.000 n=9 0.000..48.000
+local    wc     alias_first_access_per_page_us                            median=     0.572 n=3 0.566..0.642
+local    wc     alias_map_16k_us                                          median=    17.102 n=3 16.701..21.050
+local    wc     alias_map_4m_us                                           median=    16.571 n=3 16.461..29.144
+local    wc     cpu_copy_gbps                                             median=     0.107 n=3 0.107..0.108
+local    wc     cpu_load_latency_ns                                       median=   149.053 n=3 148.963..149.925
+local    wc     cpu_read_gbps                                             median=     0.113 n=3 0.113..0.113
+local    wc     cpu_write_gbps                                            median=    26.220 n=3 26.103..26.264
+local    wc     create_map_us                    size_mib=1024            median= 19200.263 n=9 6026.198..191002.647
+local    wc     create_map_us                    size_mib=16              median=   205.735 n=9 162.555..250.609
+local    wc     create_map_us                    size_mib=256             median=  1481.723 n=9 1216.858..1573.655
+local    wc     create_map_us                    size_mib=512             median=  3385.465 n=9 3034.098..89124.053
+local    wc     create_map_us                    size_mib=64              median=   331.610 n=9 304.430..453.038
+local    wc     destroy_us                       size_mib=1024            median=  7716.160 n=9 5900.252..10291.090
+local    wc     destroy_us                       size_mib=16              median=   169.517 n=9 134.662..190.576
+local    wc     destroy_us                       size_mib=256             median=  1609.994 n=9 1400.651..1780.542
+local    wc     destroy_us                       size_mib=512             median=  3700.385 n=9 3128.495..4306.370
+local    wc     destroy_us                       size_mib=64              median=   375.413 n=9 353.942..390.431
+local    wc     first_gpu_submit_us              size_mib=1024            median=  1120.637 n=9 1077.616..1401.062
+local    wc     first_gpu_submit_us              size_mib=16              median=   641.721 n=9 504.023..805.408
+local    wc     first_gpu_submit_us              size_mib=256             median=   687.366 n=9 638.164..1341.330
+local    wc     first_gpu_submit_us              size_mib=512             median=  1144.292 n=9 1093.847..1381.115
+local    wc     first_gpu_submit_us              size_mib=64              median=   628.066 n=9 607.898..650.227
+local    wc     first_touch_gbps                 size_mib=1024            median=     6.864 n=9 5.178..7.736
+local    wc     first_touch_gbps                 size_mib=16              median=     7.718 n=9 6.849..8.409
+local    wc     first_touch_gbps                 size_mib=256             median=     8.187 n=9 7.363..9.182
+local    wc     first_touch_gbps                 size_mib=512             median=     6.963 n=9 5.951..7.382
+local    wc     first_touch_gbps                 size_mib=64              median=     8.395 n=9 7.648..8.924
+local    wc     gpu_copy_gbps                                             median=    14.965 n=3 14.956..14.968
+local    wc     gpu_read_gbps                                             median=    24.787 n=3 24.691..24.865
+local    wc     gpu_write_gbps                                            median=    17.154 n=3 17.132..17.252
+local    wc     gtt_delta_mib                    size_mib=1024            median=     0.000 n=9 0.000..512.000
+local    wc     gtt_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..16.250
+local    wc     gtt_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..192.000
+local    wc     gtt_delta_mib                    size_mib=512             median=     0.000 n=9 0.000..256.000
+local    wc     gtt_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..48.000
+local    wc     rss_delta_mib                    size_mib=1024            median=     0.000 n=9 0.000..0.000
+local    wc     rss_delta_mib                    size_mib=16              median=     0.000 n=9 0.000..0.062
+local    wc     rss_delta_mib                    size_mib=256             median=     0.000 n=9 0.000..0.000
+local    wc     rss_delta_mib                    size_mib=512             median=     0.000 n=9 0.000..0.000
+local    wc     rss_delta_mib                    size_mib=64              median=     0.000 n=9 0.000..0.000
+local    wc     second_touch_gbps                size_mib=1024            median=    29.293 n=9 16.150..31.145
+local    wc     second_touch_gbps                size_mib=16              median=    25.543 n=9 21.622..26.388
+local    wc     second_touch_gbps                size_mib=256             median=    33.017 n=9 32.291..33.269
+local    wc     second_touch_gbps                size_mib=512             median=    30.571 n=9 25.884..31.823
+local    wc     second_touch_gbps                size_mib=64              median=    26.108 n=9 25.796..26.228
+local    wc     submit_call_us                                            median=    11.352 n=3 11.191..11.361
+local    wc     submit_roundtrip_us                                       median=    74.510 n=3 73.207..83.266
+local    wc     vram_delta_mib                   size_mib=1024            median=     0.000 n=9 0.000..0.004
+local    wc     vram_delta_mib                   size_mib=16              median=     0.000 n=9 0.000..0.000
+local    wc     vram_delta_mib                   size_mib=256             median=     0.000 n=9 0.000..0.000
+local    wc     vram_delta_mib                   size_mib=512             median=     0.000 n=9 0.000..0.000
+local    wc     vram_delta_mib                   size_mib=64              median=     0.000 n=9 0.000..0.000
+udmabuf  cached alias_first_access_per_page_us                            median=     0.172 n=3 0.157..0.172
+udmabuf  cached alias_map_16k_us                                          median=     2.324 n=3 2.154..2.505
+udmabuf  cached alias_map_4m_us                                           median=     2.505 n=3 2.124..2.625
+udmabuf  cached alloc_failed                                              median=   256.000 n=5 256.000..1024.000
+udmabuf  cached alloc_skipped                                             median=   768.000 n=4 512.000..1024.000
+udmabuf  cached cpu_copy_gbps                                             median=    10.979 n=3 10.634..10.996
+udmabuf  cached cpu_load_latency_ns                                       median=   122.218 n=3 119.786..123.345
+udmabuf  cached cpu_read_gbps                                             median=    17.700 n=3 17.280..18.234
+udmabuf  cached cpu_write_gbps                                            median=    25.955 n=3 25.697..26.032
+udmabuf  cached create_map_us                    size_mib=16              median=  6367.286 n=9 5325.366..8229.702
+udmabuf  cached create_map_us                    size_mib=64              median= 23682.512 n=9 21155.833..26340.625
+udmabuf  cached destroy_us                       size_mib=16              median=  1211.518 n=9 1049.795..1431.609
+udmabuf  cached destroy_us                       size_mib=64              median=  5369.850 n=9 4804.532..5736.085
+udmabuf  cached first_gpu_submit_us              size_mib=16              median=  4714.393 n=9 3159.894..6971.366
+udmabuf  cached first_gpu_submit_us              size_mib=64              median= 15431.420 n=9 8314.941..17893.988
+udmabuf  cached first_touch_gbps                 size_mib=16              median=     3.958 n=9 3.137..4.353
+udmabuf  cached first_touch_gbps                 size_mib=64              median=     3.827 n=9 3.617..4.443
+udmabuf  cached gpu_copy_gbps                                             median=    15.034 n=3 15.017..15.041
+udmabuf  cached gpu_read_gbps                                             median=    24.343 n=3 23.828..24.468
+udmabuf  cached gpu_write_gbps                                            median=    17.043 n=3 16.991..17.351
+udmabuf  cached gtt_delta_mib                    size_mib=16              median=    16.000 n=9 16.000..16.250
+udmabuf  cached gtt_delta_mib                    size_mib=64              median=    64.000 n=9 64.000..64.000
+udmabuf  cached rss_delta_mib                    size_mib=16              median=    16.000 n=9 16.000..16.062
+udmabuf  cached rss_delta_mib                    size_mib=64              median=    64.000 n=9 64.000..64.000
+udmabuf  cached second_touch_gbps                size_mib=16              median=    26.061 n=9 21.147..26.178
+udmabuf  cached second_touch_gbps                size_mib=64              median=    25.896 n=9 22.606..26.047
+udmabuf  cached submit_call_us                                            median=    11.872 n=3 11.832..14.477
+udmabuf  cached submit_roundtrip_us                                       median=    89.898 n=3 86.993..90.540
+udmabuf  cached vram_delta_mib                   size_mib=16              median=     0.027 n=9 0.027..0.031
+udmabuf  cached vram_delta_mib                   size_mib=64              median=     0.121 n=9 0.121..0.121

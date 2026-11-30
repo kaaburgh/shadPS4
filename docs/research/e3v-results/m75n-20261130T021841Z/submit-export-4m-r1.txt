@@ -1,0 +1,18 @@
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=export mem=cached metric=extra_alloc_us value=637.4030 unit=us bos=16 bo_kib=4096 p90=668.6
+PERF backend=export mem=cached metric=submit_call_us value=26.1890 unit=us bos=16 bo_kib=4096 p90=46.14 p99=52.90
+PERF backend=export mem=cached metric=submit_roundtrip_us value=131.9060 unit=us bos=16 bo_kib=4096 p90=154.15 p99=163.36
+PERF backend=export mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=16 bo_kib=4096
+PERF backend=export mem=cached metric=extra_gtt_mib value=64.2500 unit=MiB bos=16 bo_kib=4096
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=export mem=cached metric=extra_alloc_us value=602.6479 unit=us bos=64 bo_kib=4096 p90=661.0
+PERF backend=export mem=cached metric=submit_call_us value=49.7830 unit=us bos=64 bo_kib=4096 p90=53.01 p99=111.60
+PERF backend=export mem=cached metric=submit_roundtrip_us value=153.4070 unit=us bos=64 bo_kib=4096 p90=157.36 p99=216.93
+PERF backend=export mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=64 bo_kib=4096
+PERF backend=export mem=cached metric=extra_gtt_mib value=256.2500 unit=MiB bos=64 bo_kib=4096
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=export mem=cached metric=extra_alloc_us value=582.1790 unit=us bos=128 bo_kib=4096 p90=617.8
+PERF backend=export mem=cached metric=submit_call_us value=69.9610 unit=us bos=128 bo_kib=4096 p90=81.84 p99=204.67
+PERF backend=export mem=cached metric=submit_roundtrip_us value=171.3911 unit=us bos=128 bo_kib=4096 p90=187.70 p99=306.14
+PERF backend=export mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=128 bo_kib=4096
+PERF backend=export mem=cached metric=extra_gtt_mib value=512.2500 unit=MiB bos=128 bo_kib=4096

@@ -1,0 +1,9 @@
+#version 460
+#include "common.glsl"
+layout(local_size_x = 256) in;
+// every invocation adds 1 to counter[gid % ncounters], `reps` times
+layout(push_constant) uniform P { uint64_t ctr; uint ncounters; uint reps; } p;
+void main() {
+    U32 c = U32(p.ctr);
+    for (uint r = 0u; r < p.reps; ++r) atomicAdd(c.v[gl_GlobalInvocationID.x % p.ncounters], 1u);
+}

@@ -1,0 +1,24 @@
+date: 2026-11-30T02:18:41Z
+Linux m75n.local 6.12.117+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12) x86_64 GNU/Linux
+model name	: AMD Ryzen 3 PRO 3300U w/ Radeon Vega Mobile Gfx
+mesa: 25.0.7-2+deb13u1
+libdrm: 2.4.124-2
+gtt_total: 3074285568 vram_total: 2147483648
+udmabuf size_limit_mb: 64 list_limit: 1024
+cpufreq governor: schedutil
+gpu power_dpm_force_performance_level: auto
+               total        used        free      shared  buff/cache   available
+Mem:            5863        2838         795          11        2545        3024
+Swap:           4095         857        3238
+3.53 2.75 2.00 6/334 581106
+probe sha256: 278a301c86316c1cedf062b1adc5005f26835a237999723e1755340b40d9d4da
+sources sha256:
+4d5d9c57ea72d88c4971f73fcc9f44f56e8e47b9eceb305e0ffa06077a7586ba  e3v_probe.c
+c1c88d0abf9d6d4043b0e5933a3d168477a9e2cfd0e569f33ff283a85dad57b3  e3v_tests.inc
+9497094ff5441bb526d63b26fdf3c9f5581f834ee76584ab44e031102faf9656  shaders/atomic.comp
+299d244d9c9993a76ec12f67a098bfc35277b15552563a034f989473a66d7d56  shaders/copy.comp
+93e64df14b2a254e6030532436130d3eb92d0c7c550df82e7276664309df1cd5  shaders/fill.comp
+78e7009f86e33b77763f31da23b7b52cdccc1e57671461f56be501f80c9ffae1  shaders/pingpong.comp
+4a2ffb6198b745edb687e6fa7f2577876e11eb0448e958ded67aa205ae9b2edb  shaders/reduce.comp
+50e1ff2d6463cd75cee48c8026210a424328a78d8b82548a9a1cbb8638e0b652  shaders/spin.comp
+2f9f43557fae695a27cd22de2d94a69792a03fefb031ff9dd206b88fc088e51a  shaders/common.glsl
