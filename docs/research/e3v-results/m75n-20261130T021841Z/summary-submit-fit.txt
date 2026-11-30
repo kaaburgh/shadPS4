@@ -1,0 +1,13 @@
+Least-squares fit over bos in {0,1,16,64,256,512}, 64 KiB BOs, medians of 2000 submits, 2 runs
+local    submit_call_us       slope=   -8.4 ns/BO  intercept=   15.4 us  points=0:11.9 1:18.2 16:18.1 64:13.3 256:12.1 512:11.8
+local    submit_roundtrip_us  slope=  -30.4 ns/BO  intercept=  117.9 us  points=0:113.3 1:118.3 16:122.8 64:109.4 256:119.9 512:98.2
+local    gpu_exec_us          slope=   -2.2 ns/BO  intercept=    6.6 us  points=0:6.4 1:6.6 16:6.8 64:6.2 256:6.7 512:5.2
+udmabuf  submit_call_us       slope=  643.0 ns/BO  intercept=   17.6 us  points=0:17.7 1:12.9 16:30.9 64:81.3 256:147.1 512:361.4
+udmabuf  submit_roundtrip_us  slope=  615.6 ns/BO  intercept=  123.8 us  points=0:123.4 1:118.7 16:138.8 64:184.2 256:246.7 512:453.5
+udmabuf  gpu_exec_us          slope=    0.3 ns/BO  intercept=    7.1 us  points=0:7.0 1:7.0 16:7.2 64:7.2 256:7.2 512:7.2
+export   submit_call_us       slope=  593.6 ns/BO  intercept=   21.5 us  points=0:24.7 1:13.0 16:21.4 64:93.6 256:144.1 512:336.1
+export   submit_roundtrip_us  slope=  565.2 ns/BO  intercept=  128.7 us  points=0:134.1 1:120.5 16:126.5 64:199.1 256:242.2 512:429.8
+export   gpu_exec_us          slope=    0.2 ns/BO  intercept=    7.1 us  points=0:7.2 1:7.0 16:7.1 64:7.2 256:7.2 512:7.2
+gem      submit_call_us       slope=  646.7 ns/BO  intercept=   14.3 us  points=0:13.8 1:18.2 16:21.7 64:72.2 256:150.8 512:357.9
+gem      submit_roundtrip_us  slope=  622.2 ns/BO  intercept=  119.2 us  points=0:116.9 1:122.1 16:128.3 64:177.3 256:248.0 512:450.8
+gem      gpu_exec_us          slope=    0.6 ns/BO  intercept=    6.9 us  points=0:6.7 1:6.7 16:7.2 64:7.2 256:7.2 512:7.2

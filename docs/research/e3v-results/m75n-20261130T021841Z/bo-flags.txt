@@ -1,0 +1,29 @@
+== backend=local (main region 16 MiB, 4 extra BOs of 1 MiB); /sys/kernel/debug/dri/0/amdgpu_gem_info
+		0x00000006:     16777216 byte UNKNOWN VRAM_CLEARED VM_ALWAYS_VALID EXPLICIT_SYNC
+		0x00000007:      1048576 byte GTT VRAM_CLEARED VM_ALWAYS_VALID EXPLICIT_SYNC
+		0x00000008:      1048576 byte GTT VRAM_CLEARED VM_ALWAYS_VALID EXPLICIT_SYNC
+		0x00000009:      1048576 byte GTT VRAM_CLEARED VM_ALWAYS_VALID EXPLICIT_SYNC
+		0x0000000a:      1048576 byte GTT VRAM_CLEARED VM_ALWAYS_VALID EXPLICIT_SYNC
+== backend=export (main region 16 MiB, 4 extra BOs of 1 MiB); /sys/kernel/debug/dri/0/amdgpu_gem_info
+		0x00000006:     16777216 byte GTT exported as ino:6797 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000007:      1048576 byte GTT exported as ino:6798 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000008:      1048576 byte GTT exported as ino:6799 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000009:      1048576 byte GTT exported as ino:6800 VRAM_CLEARED EXPLICIT_SYNC
+		0x0000000a:      1048576 byte GTT exported as ino:6801 VRAM_CLEARED EXPLICIT_SYNC
+== backend=udmabuf (main region 16 MiB, 4 extra BOs of 1 MiB); /sys/kernel/debug/dri/0/amdgpu_gem_info
+		0x00000006:     16777216 byte GTT imported from ino:6803
+		0x00000007:      1048576 byte GTT imported from ino:6804
+		0x00000008:      1048576 byte GTT imported from ino:6805
+		0x00000009:      1048576 byte GTT imported from ino:6806
+		0x0000000a:      1048576 byte GTT imported from ino:6807
+== backend=gem (main region 16 MiB, 4 extra BOs of 1 MiB); /sys/kernel/debug/dri/0/amdgpu_gem_info
+		0x00000001:      1048576 byte GTT exported as ino:6813 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000001:      1048576 byte GTT exported as ino:6812 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000001:      1048576 byte GTT exported as ino:6811 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000001:      1048576 byte GTT exported as ino:6810 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000001:     16777216 byte GTT exported as ino:6809 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000006:     16777216 byte GTT exported as ino:6809 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000007:      1048576 byte GTT exported as ino:6810 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000008:      1048576 byte GTT exported as ino:6811 VRAM_CLEARED EXPLICIT_SYNC
+		0x00000009:      1048576 byte GTT exported as ino:6812 VRAM_CLEARED EXPLICIT_SYNC
+		0x0000000a:      1048576 byte GTT exported as ino:6813 VRAM_CLEARED EXPLICIT_SYNC

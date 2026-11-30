@@ -1,0 +1,135 @@
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=export mem=cached metric=create_map_us value=2113.8860 unit=us size_mib=16 rep=0
+PERF backend=export mem=cached metric=first_touch_gbps value=7.7136 unit=GiB/s size_mib=16 rep=0
+PERF backend=export mem=cached metric=second_touch_gbps value=26.3762 unit=GiB/s size_mib=16 rep=0
+PERF backend=export mem=cached metric=first_gpu_submit_us value=793.7960 unit=us size_mib=16 rep=0
+PERF backend=export mem=cached metric=destroy_us value=222.0650 unit=us size_mib=16 rep=0
+PERF backend=export mem=cached metric=gtt_delta_mib value=16.2500 unit=MiB size_mib=16 rep=0
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=16 rep=0
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0625 unit=MiB size_mib=16 rep=0
+PERF backend=export mem=cached metric=create_map_us value=2152.1880 unit=us size_mib=16 rep=1
+PERF backend=export mem=cached metric=first_touch_gbps value=8.1394 unit=GiB/s size_mib=16 rep=1
+PERF backend=export mem=cached metric=second_touch_gbps value=26.2171 unit=GiB/s size_mib=16 rep=1
+PERF backend=export mem=cached metric=first_gpu_submit_us value=624.9890 unit=us size_mib=16 rep=1
+PERF backend=export mem=cached metric=destroy_us value=217.0760 unit=us size_mib=16 rep=1
+PERF backend=export mem=cached metric=gtt_delta_mib value=16.0000 unit=MiB size_mib=16 rep=1
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=16 rep=1
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=16 rep=1
+PERF backend=export mem=cached metric=create_map_us value=2058.2220 unit=us size_mib=16 rep=2
+PERF backend=export mem=cached metric=first_touch_gbps value=8.0132 unit=GiB/s size_mib=16 rep=2
+PERF backend=export mem=cached metric=second_touch_gbps value=26.3705 unit=GiB/s size_mib=16 rep=2
+PERF backend=export mem=cached metric=first_gpu_submit_us value=649.3350 unit=us size_mib=16 rep=2
+PERF backend=export mem=cached metric=destroy_us value=220.6630 unit=us size_mib=16 rep=2
+PERF backend=export mem=cached metric=gtt_delta_mib value=16.0000 unit=MiB size_mib=16 rep=2
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=16 rep=2
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=16 rep=2
+PERF backend=export mem=cached metric=create_map_us value=8740.7480 unit=us size_mib=64 rep=0
+PERF backend=export mem=cached metric=first_touch_gbps value=8.5651 unit=GiB/s size_mib=64 rep=0
+PERF backend=export mem=cached metric=second_touch_gbps value=25.8977 unit=GiB/s size_mib=64 rep=0
+PERF backend=export mem=cached metric=first_gpu_submit_us value=654.2050 unit=us size_mib=64 rep=0
+PERF backend=export mem=cached metric=destroy_us value=517.8690 unit=us size_mib=64 rep=0
+PERF backend=export mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=0
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=64 rep=0
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=64 rep=0
+PERF backend=export mem=cached metric=create_map_us value=8743.7430 unit=us size_mib=64 rep=1
+PERF backend=export mem=cached metric=first_touch_gbps value=8.5357 unit=GiB/s size_mib=64 rep=1
+PERF backend=export mem=cached metric=second_touch_gbps value=26.1829 unit=GiB/s size_mib=64 rep=1
+PERF backend=export mem=cached metric=first_gpu_submit_us value=651.8700 unit=us size_mib=64 rep=1
+PERF backend=export mem=cached metric=destroy_us value=520.0930 unit=us size_mib=64 rep=1
+PERF backend=export mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=1
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=64 rep=1
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=64 rep=1
+PERF backend=export mem=cached metric=create_map_us value=9205.4180 unit=us size_mib=64 rep=2
+PERF backend=export mem=cached metric=first_touch_gbps value=9.0609 unit=GiB/s size_mib=64 rep=2
+PERF backend=export mem=cached metric=second_touch_gbps value=32.9762 unit=GiB/s size_mib=64 rep=2
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1171.0810 unit=us size_mib=64 rep=2
+PERF backend=export mem=cached metric=destroy_us value=545.7920 unit=us size_mib=64 rep=2
+PERF backend=export mem=cached metric=gtt_delta_mib value=64.0000 unit=MiB size_mib=64 rep=2
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=64 rep=2
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=64 rep=2
+PERF backend=export mem=cached metric=create_map_us value=33863.7950 unit=us size_mib=256 rep=0
+PERF backend=export mem=cached metric=first_touch_gbps value=8.8311 unit=GiB/s size_mib=256 rep=0
+PERF backend=export mem=cached metric=second_touch_gbps value=32.9992 unit=GiB/s size_mib=256 rep=0
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1116.5990 unit=us size_mib=256 rep=0
+PERF backend=export mem=cached metric=destroy_us value=2310.6151 unit=us size_mib=256 rep=0
+PERF backend=export mem=cached metric=gtt_delta_mib value=256.0000 unit=MiB size_mib=256 rep=0
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=256 rep=0
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=256 rep=0
+PERF backend=export mem=cached metric=create_map_us value=34765.9240 unit=us size_mib=256 rep=1
+PERF backend=export mem=cached metric=first_touch_gbps value=8.4420 unit=GiB/s size_mib=256 rep=1
+PERF backend=export mem=cached metric=second_touch_gbps value=32.3480 unit=GiB/s size_mib=256 rep=1
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1245.4510 unit=us size_mib=256 rep=1
+PERF backend=export mem=cached metric=destroy_us value=2428.5649 unit=us size_mib=256 rep=1
+PERF backend=export mem=cached metric=gtt_delta_mib value=256.0000 unit=MiB size_mib=256 rep=1
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=256 rep=1
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=256 rep=1
+PERF backend=export mem=cached metric=create_map_us value=35137.3890 unit=us size_mib=256 rep=2
+PERF backend=export mem=cached metric=first_touch_gbps value=8.1526 unit=GiB/s size_mib=256 rep=2
+PERF backend=export mem=cached metric=second_touch_gbps value=33.2261 unit=GiB/s size_mib=256 rep=2
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1137.4590 unit=us size_mib=256 rep=2
+PERF backend=export mem=cached metric=destroy_us value=2471.2950 unit=us size_mib=256 rep=2
+PERF backend=export mem=cached metric=gtt_delta_mib value=256.0000 unit=MiB size_mib=256 rep=2
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=256 rep=2
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=256 rep=2
+PERF backend=export mem=cached metric=create_map_us value=71195.4710 unit=us size_mib=512 rep=0
+PERF backend=export mem=cached metric=first_touch_gbps value=7.5807 unit=GiB/s size_mib=512 rep=0
+PERF backend=export mem=cached metric=second_touch_gbps value=29.6049 unit=GiB/s size_mib=512 rep=0
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1126.9091 unit=us size_mib=512 rep=0
+PERF backend=export mem=cached metric=destroy_us value=6198.5110 unit=us size_mib=512 rep=0
+PERF backend=export mem=cached metric=gtt_delta_mib value=512.0000 unit=MiB size_mib=512 rep=0
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=512 rep=0
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=512 rep=0
+PERF backend=export mem=cached metric=create_map_us value=75563.3450 unit=us size_mib=512 rep=1
+PERF backend=export mem=cached metric=first_touch_gbps value=6.4356 unit=GiB/s size_mib=512 rep=1
+PERF backend=export mem=cached metric=second_touch_gbps value=26.2461 unit=GiB/s size_mib=512 rep=1
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1450.2640 unit=us size_mib=512 rep=1
+PERF backend=export mem=cached metric=destroy_us value=6991.8250 unit=us size_mib=512 rep=1
+PERF backend=export mem=cached metric=gtt_delta_mib value=512.0000 unit=MiB size_mib=512 rep=1
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=512 rep=1
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=512 rep=1
+PERF backend=export mem=cached metric=create_map_us value=73901.2240 unit=us size_mib=512 rep=2
+PERF backend=export mem=cached metric=first_touch_gbps value=6.2220 unit=GiB/s size_mib=512 rep=2
+PERF backend=export mem=cached metric=second_touch_gbps value=28.3125 unit=GiB/s size_mib=512 rep=2
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1384.8120 unit=us size_mib=512 rep=2
+PERF backend=export mem=cached metric=destroy_us value=6399.9771 unit=us size_mib=512 rep=2
+PERF backend=export mem=cached metric=gtt_delta_mib value=512.0000 unit=MiB size_mib=512 rep=2
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=512 rep=2
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=512 rep=2
+PERF backend=export mem=cached metric=create_map_us value=157112.6630 unit=us size_mib=1024 rep=0
+PERF backend=export mem=cached metric=first_touch_gbps value=6.4248 unit=GiB/s size_mib=1024 rep=0
+PERF backend=export mem=cached metric=second_touch_gbps value=29.8931 unit=GiB/s size_mib=1024 rep=0
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1103.7160 unit=us size_mib=1024 rep=0
+PERF backend=export mem=cached metric=destroy_us value=12787.7820 unit=us size_mib=1024 rep=0
+PERF backend=export mem=cached metric=gtt_delta_mib value=1024.0000 unit=MiB size_mib=1024 rep=0
+PERF backend=export mem=cached metric=vram_delta_mib value=0.4258 unit=MiB size_mib=1024 rep=0
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=1024 rep=0
+PERF backend=export mem=cached metric=create_map_us value=154581.9760 unit=us size_mib=1024 rep=1
+PERF backend=export mem=cached metric=first_touch_gbps value=6.5896 unit=GiB/s size_mib=1024 rep=1
+PERF backend=export mem=cached metric=second_touch_gbps value=29.7353 unit=GiB/s size_mib=1024 rep=1
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1110.4480 unit=us size_mib=1024 rep=1
+PERF backend=export mem=cached metric=destroy_us value=12661.9770 unit=us size_mib=1024 rep=1
+PERF backend=export mem=cached metric=gtt_delta_mib value=1024.0000 unit=MiB size_mib=1024 rep=1
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0352 unit=MiB size_mib=1024 rep=1
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=1024 rep=1
+PERF backend=export mem=cached metric=create_map_us value=151937.4880 unit=us size_mib=1024 rep=2
+PERF backend=export mem=cached metric=first_touch_gbps value=6.0658 unit=GiB/s size_mib=1024 rep=2
+PERF backend=export mem=cached metric=second_touch_gbps value=24.4002 unit=GiB/s size_mib=1024 rep=2
+PERF backend=export mem=cached metric=first_gpu_submit_us value=1169.7290 unit=us size_mib=1024 rep=2
+PERF backend=export mem=cached metric=destroy_us value=15474.3090 unit=us size_mib=1024 rep=2
+PERF backend=export mem=cached metric=gtt_delta_mib value=1024.0000 unit=MiB size_mib=1024 rep=2
+PERF backend=export mem=cached metric=vram_delta_mib value=0.0000 unit=MiB size_mib=1024 rep=2
+PERF backend=export mem=cached metric=rss_delta_mib value=0.0000 unit=MiB size_mib=1024 rep=2
+PERF backend=export mem=cached metric=alias_map_16k_us value=4.7890 unit=us p90=9.96
+PERF backend=export mem=cached metric=alias_map_4m_us value=5.4700 unit=us 
+PERF backend=export mem=cached metric=alias_first_access_per_page_us value=0.5480 unit=us 
+PERF backend=export mem=cached metric=cpu_read_gbps value=15.4317 unit=GiB/s bytes_mib=32 min=13.860 max=15.477
+PERF backend=export mem=cached metric=cpu_write_gbps value=24.4760 unit=GiB/s bytes_mib=32
+PERF backend=export mem=cached metric=cpu_copy_gbps value=10.2198 unit=GiB/s bytes_mib=32
+PERF backend=export mem=cached metric=cpu_load_latency_ns value=127.4425 unit=ns span_mib=64
+PERF backend=export mem=cached metric=gpu_copy_gbps value=15.0085 unit=GiB/s bytes_mib=32 (read+write)
+PERF backend=export mem=cached metric=gpu_write_gbps value=17.1764 unit=GiB/s bytes_mib=64
+PERF backend=export mem=cached metric=gpu_read_gbps value=24.5918 unit=GiB/s bytes_mib=62
+PERF backend=export mem=cached metric=submit_call_us value=11.7420 unit=us p90=24.24 p99=26.08
+PERF backend=export mem=cached metric=submit_roundtrip_us value=83.2050 unit=us p90=114.95 p99=120.15 bad=0
+RESULT backend=export mem=cached test=C5_inflight_pingpong status=INFO no round completed, gpu_done=1 spins=4000000 budget_out=1
+exit=0 loadavg 2.56 2.59 2.13 1/357 582946

@@ -1,0 +1,23 @@
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+RESULT backend=gem mem=wc test=C0_create status=PASS size_mib=64 type=2 flags=0x6 gpu=0xffff800100100000 create_us=7359 gtt_delta_mib=64.0 alias=yes
+RESULT backend=gem mem=wc test=C0_primary_vmflags status=INFO vmflags="rd wr sh mr mw me ms pf io de dd sd "
+RESULT backend=gem mem=wc test=C1_cpu_write_gpu_read status=PASS iters=2000 words_per_iter=1024 bad_words=0 bad_iters=0
+RESULT backend=gem mem=wc test=C2_gpu_write_cpu_read status=PASS iters=2000 bad_words=0 (sink 0)
+RESULT backend=gem mem=wc test=C3_cpu_gpu_pingpong_rounds status=PASS rounds=1000 expected=4efe5990 got=4efe5990
+RESULT backend=gem mem=wc test=C4_atomics_synchronized status=PASS gpu_then_cpu_then_gpu bad=0
+RESULT backend=gem mem=wc test=C4b_atomics_concurrent_same_word status=INFO expected=1050901 got=1048612 lost=2289 cpu_adds=2325 (not guaranteed by Vulkan)
+RESULT backend=gem mem=wc test=C5_inflight_pingpong status=INFO no round completed, gpu_done=1 spins=4000000 budget_out=1
+RESULT backend=gem mem=wc test=C6_partial_writes_one_line status=PASS lines=256 bad=0
+RESULT backend=gem mem=wc test=C7_alias_vmflags status=INFO vmflags="rd wr sh mr mw me ms pf io de dd sd "
+RESULT backend=gem mem=wc test=C7_cpu_aliases status=PASS aliases=3 offsets=0/64K/16K bad=0 first_alias_us=13.5
+RESULT backend=gem mem=wc test=C8_gpu_views_same_memory status=PASS view2_offset=16 MiB bad=0
+RESULT backend=gem mem=wc test=C9_remap_16k status=PASS bad=0 unmapped_page_faults=1 replace_page_us=11.6
+RESULT backend=gem mem=wc test=C10_mprotect status=PASS ro_write_faults=1 none_read_faults=1 primary_ro_faults=1 bad=0 alias=1
+RESULT backend=gem mem=wc test=C11a_pipe_read_write status=PASS 
+RESULT backend=gem mem=wc test=C11b_file_pread_pwrite status=PASS 
+RESULT backend=gem mem=wc test=C11c_odirect_read status=INFO ret=-1 errno=Bad address (needs get_user_pages)
+RESULT backend=gem mem=wc test=C11d_futex_private status=PASS wait_mismatch=Resource temporarily unavailable wait_timeout=Connection timed out wake=0
+RESULT backend=gem mem=wc test=C11e_futex_shared status=INFO wait_mismatch=-1/Bad address wake=-1/Bad address (shared futex keys need the page)
+RESULT backend=gem mem=wc test=C11f_process_vm_readv status=INFO ret=-1 Bad address
+RESULT backend=gem mem=wc test=C11g_proc_self_mem status=INFO ret=256 data ok
+RESULT backend=gem mem=wc test=C12_unmap_during_gpu_write status=PASS job_was_pending_at_unmap=1 job_ms=658.1 marker=00c0ffee
