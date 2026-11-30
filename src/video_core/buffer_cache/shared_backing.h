@@ -74,6 +74,10 @@ public:
     // Inspect existing imports without triggering one.
     [[nodiscard]] bool OverlapsImported(PAddr phys_addr, u64 size) const;
 
+    /// Moves the physical-arena binds made by Lookup into a bindSparse submission. CP thread.
+    void TakePendingBinds(std::vector<vk::SparseBufferMemoryBindInfo>& infos,
+                          std::vector<vk::SparseMemoryBind>& storage);
+
 #ifdef __linux__
     // Core::GpuBackingProvider (UMA E3V).
     [[nodiscard]] u64 ChunkSize() const noexcept override {
@@ -84,6 +88,23 @@ public:
 #endif
 
 private:
+    static constexpr u64 PhysicalArenaStride = 256ULL << 20;
+    static constexpr u64 PhysicalArenaSpan = 2 * PhysicalArenaStride;
+    struct PhysicalArena {
+        std::unique_ptr<Buffer> buffer;
+        std::vector<bool> bound;
+    };
+    struct PendingBind {
+        vk::Buffer buffer;
+        vk::SparseMemoryBind bind;
+    };
+    std::optional<std::pair<Buffer*, vk::DeviceMemory>> ChunkMemory(u64 index);
+    std::optional<std::pair<Buffer*, u64>> LookupCrossing(PAddr phys_addr, u64 size);
+    std::vector<PhysicalArena> physical_arenas;
+    std::vector<PendingBind> pending_physical_binds;
+    bool physical_arenas_enabled{true};
+    u64 crossing_lookups{};
+
 #ifdef __linux__
     struct GpuChunk {
         vk::UniqueDeviceMemory memory;

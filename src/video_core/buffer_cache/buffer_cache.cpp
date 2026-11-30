@@ -805,12 +805,13 @@ void BufferCache::RecordSharedBackingVisibility() {
 }
 
 void BufferCache::SubmitPendingArenaBinds(Vulkan::SubmitInfo& info) {
-    if (pending_binds.empty()) {
+    std::vector<vk::SparseBufferMemoryBindInfo> buffer_binds;
+    std::vector<vk::SparseMemoryBind> shared_bind_storage;
+    shared_backing->TakePendingBinds(buffer_binds, shared_bind_storage);
+    if (pending_binds.empty() && buffer_binds.empty()) {
         return;
     }
-
-    std::vector<vk::SparseBufferMemoryBindInfo> buffer_binds;
-    buffer_binds.reserve(pending_binds.size());
+    buffer_binds.reserve(buffer_binds.size() + pending_binds.size());
 
     for (const auto& binds : pending_binds) {
         buffer_binds.emplace_back(vk::SparseBufferMemoryBindInfo{

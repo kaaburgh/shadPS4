@@ -24,6 +24,7 @@
 #include <unistd.h>
 #endif
 
+#include <boost/container/small_vector.hpp>
 #include "common/alignment.h"
 #include "common/div_ceil.h"
 #include "common/logging/log.h"
@@ -196,6 +197,13 @@ SharedBacking::~SharedBacking() {
 }
 
 void SharedBacking::Release() {
+    // Arenas go first: their binds reference chunk memory.
+    if (!physical_arenas.empty() || crossing_lookups != 0) {
+        LOG_INFO(Render_Vulkan, "UMA physical arenas: arenas={}, crossing_lookups={}",
+                 physical_arenas.size(), crossing_lookups);
+    }
+    physical_arenas.clear();
+    pending_physical_binds.clear();
 #ifdef __linux__
     ReleaseE3v();
 #endif
@@ -239,16 +247,24 @@ std::optional<std::pair<Buffer*, u64>> SharedBacking::Lookup(PAddr phys_addr, u6
     }
     const u64 index = phys_addr / chunk_size;
     if ((phys_addr + size - 1) / chunk_size != index) {
+        return LookupCrossing(phys_addr, size);
+    }
+    const auto chunk = ChunkMemory(index);
+    if (!chunk) {
         return std::nullopt;
     }
+    return std::make_pair(chunk->first, phys_addr % chunk_size);
+}
+
+std::optional<std::pair<Buffer*, vk::DeviceMemory>> SharedBacking::ChunkMemory(u64 index) {
 #ifdef __linux__
     if (gpu_chunks) {
         if (const GpuChunk* gpu = gpu_chunks[index].load(std::memory_order_acquire)) {
             if (e3v_lookups.fetch_add(1, std::memory_order_relaxed) == 0) {
                 LOG_INFO(Render_Vulkan, "UMA E3V: first lookup served by chunk {} ({:#x})", index,
-                         phys_addr);
+                         index * chunk_size);
             }
-            return std::make_pair(gpu->buffer.get(), phys_addr % chunk_size);
+            return std::make_pair(gpu->buffer.get(), *gpu->memory);
         }
     }
 #endif
@@ -259,7 +275,100 @@ std::optional<std::pair<Buffer*, u64>> SharedBacking::Lookup(PAddr phys_addr, u6
     if (!chunk) {
         return std::nullopt;
     }
-    return std::make_pair(chunk->buffer.get(), phys_addr % chunk_size);
+    return std::make_pair(chunk->buffer.get(), *chunk->memory);
+}
+
+// A range across chunks is served from a physical arena: a sparse buffer over physical
+// [k * stride, k * stride + span) into which the chunks it covers are bound. Arenas overlap by
+// half, so every range of at most `stride` bytes lies inside one. Arenas and binds are made on
+// first use; the binds are submitted with the BufferCache's arena binds, ahead of the work.
+std::optional<std::pair<Buffer*, u64>> SharedBacking::LookupCrossing(PAddr phys_addr, u64 size) {
+    if (!physical_arenas_enabled || size > PhysicalArenaStride) {
+        return std::nullopt;
+    }
+    const u64 k = phys_addr / PhysicalArenaStride;
+    const u64 arena_base = k * PhysicalArenaStride;
+    const u64 arena_size = std::min(PhysicalArenaSpan, backing_size - arena_base);
+    if (phys_addr + size > arena_base + arena_size) {
+        return std::nullopt;
+    }
+    const u64 first = phys_addr / chunk_size;
+    const u64 last = (phys_addr + size - 1) / chunk_size;
+    // Every chunk must be available before anything is bound.
+    boost::container::small_vector<vk::DeviceMemory, 8> memories;
+    for (u64 index = first; index <= last; ++index) {
+        const auto chunk = ChunkMemory(index);
+        if (!chunk) {
+            return std::nullopt;
+        }
+        memories.push_back(chunk->second);
+    }
+    if (physical_arenas.size() <= k) {
+        physical_arenas.resize(k + 1);
+    }
+    auto& arena = physical_arenas[k];
+    if (!arena.buffer) {
+        arena.buffer =
+            std::make_unique<Buffer>(instance, arena_base, arena_size, MemoryType::Sparse,
+                                     fmt::format("UMA physical arena {:#x}", arena_base));
+        const auto reqs = instance.GetDevice().getBufferMemoryRequirements(arena.buffer->Handle());
+        if (reqs.alignment > chunk_size || chunk_size % reqs.alignment != 0 ||
+            arena_base % reqs.alignment != 0) {
+            LOG_WARNING(Render_Vulkan,
+                        "UMA physical arenas disabled: sparse alignment {:#x}, chunk {:#x}",
+                        reqs.alignment, chunk_size);
+            physical_arenas_enabled = false;
+            arena.buffer.reset();
+            return std::nullopt;
+        }
+        arena.bound.assign(Common::DivCeil(arena_size, chunk_size), false);
+        LOG_INFO(Render_Vulkan, "UMA physical arena {} at {:#x}, size {:#x}", k, arena_base,
+                 arena_size);
+    }
+    for (u64 index = first; index <= last; ++index) {
+        const u64 slot = index - arena_base / chunk_size;
+        if (arena.bound[slot]) {
+            continue;
+        }
+        const u64 chunk_base = index * chunk_size;
+        pending_physical_binds.push_back(PendingBind{
+            .buffer = arena.buffer->Handle(),
+            .bind =
+                vk::SparseMemoryBind{
+                    .resourceOffset = chunk_base - arena_base,
+                    .size = std::min(chunk_size, backing_size - chunk_base),
+                    .memory = memories[index - first],
+                    .memoryOffset = 0,
+                },
+        });
+        arena.bound[slot] = true;
+    }
+    if (++crossing_lookups == 1) {
+        LOG_INFO(Render_Vulkan, "UMA: first chunk-crossing range {:#x}+{:#x} served by arena {}",
+                 phys_addr, size, k);
+    }
+    return std::make_pair(arena.buffer.get(), phys_addr - arena_base);
+}
+
+void SharedBacking::TakePendingBinds(std::vector<vk::SparseBufferMemoryBindInfo>& infos,
+                                     std::vector<vk::SparseMemoryBind>& storage) {
+    if (pending_physical_binds.empty()) {
+        return;
+    }
+    // One bind info per bind keeps the storage simple; there are few.
+    storage.reserve(storage.size() + pending_physical_binds.size());
+    const size_t first = storage.size();
+    for (const auto& pending : pending_physical_binds) {
+        storage.push_back(pending.bind);
+    }
+    for (size_t i = 0; i < pending_physical_binds.size(); ++i) {
+        infos.push_back(vk::SparseBufferMemoryBindInfo{
+            .buffer = pending_physical_binds[i].buffer,
+            .bindCount = 1,
+            .pBinds = &storage[first + i],
+        });
+    }
+    pending_physical_binds.clear();
 }
 
 bool SharedBacking::OverlapsImported(PAddr phys_addr, u64 size) const {
