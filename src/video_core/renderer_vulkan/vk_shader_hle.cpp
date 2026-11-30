@@ -52,6 +52,9 @@ static bool ExecuteCopyShaderHLE(const Shader::Info& info, const AmdGpu::Compute
         const u32 local_src_offset = src_idx * buf_stride;
         const u32 local_size = (end + 1) * buf_stride;
 
+        buffer_cache.SynchronizeBufferStaleImages(src_buf_sharp.base_address + local_src_offset);
+        buffer_cache.SynchronizeBufferStaleImages(dst_buf_sharp.base_address + local_dst_offset,
+                                                  local_size, true);
         const auto [src_buf, src_buf_offset] =
             buffer_cache.ObtainBuffer(src_buf_sharp.base_address + local_src_offset, local_size);
         const auto [dst_buf, dst_buf_offset] =
