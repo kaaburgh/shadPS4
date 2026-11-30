@@ -34,7 +34,7 @@ upstream `23c41333` (Oct 2026) and are kept unchanged.
 | kernel_clocks | abort | PASS | 19 |
 | image_buffer_alias, image_source_same_submit, rt_buffer_order, tiled_rt_buffer_read | FAIL | PASS | 28 |
 | shader_alu | abort (recompiler assert) | one op left: `f32_v.2 mul`, 2 lanes where the product rounds up to the smallest normal (expected 0x00800000) and the host flushes it to 0 | 02, 03, 06, 29, 30, 31 |
-| hle_rtc | abort | FAIL: upstream now registers libSceRtc only on sceSysmoduleLoadModule, the guest does not load it, so the calls hit stubs. Not diagnostic for 11 until the test loads the module. | (11) |
+| hle_rtc | abort | PASS (after the second commit of 11: `sceRtcGetTick` multiplied the minute in 32-bit `int`, which overflows from minute 36 and showed up as a 2^32 µs error in an unoptimized build) | 11 |
 | the other 28 | unchanged | unchanged | — |
 
 No test changed from PASS to anything else. `patch_lookup` and `hle_ime` need host setup the
@@ -51,7 +51,7 @@ runner does not provide here; `hle_avplayer_frame` and `hle_language` fail with 
 | 08-eop-int-sel-3 | 1 | adapted | selector renamed upstream to `DataAfterWriteConfirm`; handled like RELEASE_MEM since #5742. Needed by every OpenGNM-built guest. |
 | 09-sparse-arena-limits | 1 | resolved | arena creation keeps upstream `SupportedUsage()`; GC part 2 arena code uses `arena_page_bits` |
 | 10-png-validation | 1 | clean | |
-| 11-rtc-parse | 1 | clean | see hle_rtc above |
+| 11-rtc-parse | 2 | clean + 1 new | second commit fixes the `sceRtcGetTick` int overflow that hle_rtc found |
 | 12-playgo-init-guard | 1 | clean | |
 | 13-shareplay-remoteplay-null | 1 | reduced | the shareplay half is upstream (1c7f5ad8, #5531); remoteplay only |
 | 14-video-recording-set-info | 1 | clean | |
