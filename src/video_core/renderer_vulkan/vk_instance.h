@@ -398,6 +398,12 @@ public:
         return external_memory_dma_buf;
     }
 
+    /// Returns true when VK_EXT_map_memory_placed is enabled for UMA E3V (memoryMapPlaced and
+    /// memoryUnmapReserve).
+    bool IsMapMemoryPlacedSupported() const {
+        return map_memory_placed;
+    }
+
     /// Returns true when host memory can be imported with VK_EXT_external_memory_host
     bool IsExternalMemoryHostSupported() const {
         return external_memory_host;
@@ -585,6 +591,7 @@ private:
     bool supports_memory_budget{};
     bool external_memory_host{};
     bool external_memory_dma_buf{};
+    bool map_memory_placed{};
     vk::DeviceSize min_imported_host_pointer_alignment{};
     bool supports_block_texel_view{};
     u64 total_memory_budget{};
