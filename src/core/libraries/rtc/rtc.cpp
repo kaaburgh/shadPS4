@@ -625,8 +625,9 @@ int PS4_SYSV_ABI sceRtcGetTick(OrbisRtcDateTime* pTime, OrbisRtcTick* pTick) {
     days -= 307;
     days *= 86400000000;
 
-    msec = pTime->hour * 3600000000 + pTime->minute * 60000000 + pTime->second * 1000000 +
-           pTime->microsecond;
+    // In u64: minute * 60000000 overflows a 32-bit int from minute 36 on.
+    msec = u64{pTime->hour} * 3600000000 + u64{pTime->minute} * 60000000 +
+           u64{pTime->second} * 1000000 + pTime->microsecond;
 
     pTick->tick = days + msec;
 
