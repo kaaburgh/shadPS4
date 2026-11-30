@@ -3,11 +3,14 @@
 
 #include <cstdlib>
 #include <map>
+#include <mutex>
 #include <string_view>
+#include <vector>
 #include <fmt/format.h>
 #include "common/alignment.h"
 #include "common/arch.h"
 #include "common/assert.h"
+#include "common/div_ceil.h"
 #include "common/elf_info.h"
 #include "common/error.h"
 #include "core/address_space.h"
@@ -38,6 +41,26 @@ bool IsUmaSharedBackingRequested() {
         return value && std::string_view{value} == "1";
     }();
     return requested;
+}
+
+UmaE3vMode UmaE3vRequested() {
+    static const UmaE3vMode mode = [] {
+#if defined(__linux__) && defined(ARCH_X86_64)
+        const char* value = std::getenv("SHADPS4_UMA_E3V");
+        if (!IsUmaSharedBackingRequested() || !value) {
+            return UmaE3vMode::Off;
+        }
+        const std::string_view text{value};
+        if (text == "local" || text == "1") {
+            return UmaE3vMode::Local;
+        }
+        if (text == "export") {
+            return UmaE3vMode::Export;
+        }
+#endif
+        return UmaE3vMode::Off;
+    }();
+    return mode;
 }
 
 // Constants used for mapping address space.
@@ -769,7 +792,104 @@ struct AddressSpace::Impl {
             LOG_CRITICAL(Kernel_Vmm, "mmap failed: {}", strerror(errno));
             throw std::bad_alloc{};
         }
+#ifdef __linux__
+        // UMA E3V: remember which physical ranges guest mappings used through the memfd, from
+        // the start, so a chunk that already has memfd views is never promoted.
+        if (UmaE3vRequested() != UmaE3vMode::Off) {
+            touched_granules.assign(Common::DivCeil(BackingSize, TouchGranule), 0);
+            e3v_tracking = true;
+        }
+#endif
     }
+
+#ifdef __linux__
+    static constexpr u64 TouchGranule = 1_MB;
+
+    void MarkTouched(PAddr phys_addr, u64 size) {
+        const u64 last =
+            std::min<u64>((phys_addr + size - 1) / TouchGranule, touched_granules.size() - 1);
+        for (u64 i = phys_addr / TouchGranule; i <= last; ++i) {
+            touched_granules[i] = 1;
+        }
+    }
+
+    bool AnyTouched(PAddr phys_addr, u64 size) const {
+        const u64 last =
+            std::min<u64>((phys_addr + size - 1) / TouchGranule, touched_granules.size() - 1);
+        for (u64 i = phys_addr / TouchGranule; i <= last; ++i) {
+            if (touched_granules[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void SetProvider(GpuBackingProvider* new_provider) {
+        std::scoped_lock lk{e3v_mutex};
+        if (!e3v_tracking) {
+            return;
+        }
+        if (new_provider) {
+            const u64 chunk = new_provider->ChunkSize();
+            ASSERT(chunk >= TouchGranule && chunk % TouchGranule == 0);
+            if (chunk_state.empty()) {
+                chunk_state.assign(Common::DivCeil(BackingSize, chunk), ChunkState::Unknown);
+                chunk_bytes = chunk;
+            }
+            ASSERT(chunk == chunk_bytes);
+        }
+        provider = new_provider;
+    }
+
+    // Maps a range of the guest physical backing, chunk by chunk: promoted chunks through the
+    // provider, the rest through the memfd.
+    void* MapBacking(VAddr virtual_addr, PAddr phys_addr, u64 size, int prot) {
+        std::scoped_lock lk{e3v_mutex};
+        for (u64 done = 0; done < size;) {
+            const PAddr pa = phys_addr + done;
+            u64 length = size - done;
+            void* const va = reinterpret_cast<void*>(virtual_addr + done);
+            bool mapped = false;
+            if (!chunk_state.empty() && pa < BackingSize) {
+                const u64 index = pa / chunk_bytes;
+                const u64 chunk_base = index * chunk_bytes;
+                length = std::min(length, chunk_base + chunk_bytes - pa);
+                auto& state = chunk_state[index];
+                if (state == ChunkState::Unknown) {
+                    const u64 chunk_size = std::min(chunk_bytes, BackingSize - chunk_base);
+                    state = ChunkState::Memfd;
+                    if (provider && !AnyTouched(chunk_base, chunk_size) &&
+                        provider->Promote(index, backing_base + chunk_base, backing_fd)) {
+                        state = ChunkState::Gpu;
+                    }
+                }
+                if (state == ChunkState::Gpu && provider) {
+                    mapped = provider->MapPiece(index, pa - chunk_base, length, va, prot);
+                    ASSERT_MSG(mapped, "UMA E3V: mapping {:#x} bytes of chunk {} failed", length,
+                               index);
+                } else if (state == ChunkState::Gpu) {
+                    // Renderer teardown released the chunk; its contents are gone.
+                    LOG_WARNING(Kernel_Vmm, "UMA E3V: chunk {} mapped after teardown", index);
+                }
+            }
+            if (!mapped) {
+                void* ret = mmap(va, length, prot, MAP_FIXED | MAP_SHARED, backing_fd, pa);
+                ASSERT_MSG(ret != MAP_FAILED, "mmap failed: {}", strerror(errno));
+                MarkTouched(pa, length);
+            }
+            done += length;
+        }
+        return reinterpret_cast<void*>(virtual_addr);
+    }
+
+    enum class ChunkState : u8 { Unknown, Memfd, Gpu };
+    std::mutex e3v_mutex;
+    bool e3v_tracking{};
+    GpuBackingProvider* provider{};
+    std::vector<u8> touched_granules;
+    std::vector<ChunkState> chunk_state;
+    u64 chunk_bytes{};
+#endif
 
     void* Map(VAddr virtual_addr, PAddr phys_addr, u64 size, PosixPageProtection prot,
               int fd = -1) {
@@ -778,6 +898,11 @@ struct AddressSpace::Impl {
         if ((prot & PROT_EXEC) != 0) {
             ASSERT_MSG(fd == -1, "Requested execute permissions for file mapping");
             phys_addr = -1;
+        }
+#endif
+#ifdef __linux__
+        if (e3v_tracking && phys_addr != -1 && fd == -1) {
+            return MapBacking(virtual_addr, phys_addr, size, prot);
         }
 #endif
         const int handle = phys_addr != -1 ? (fd == -1 ? backing_fd : fd) : -1;
@@ -861,6 +986,10 @@ AddressSpace::~AddressSpace() = default;
 #ifdef __linux__
 int AddressSpace::GetBackingFd() const noexcept {
     return impl->backing_fd;
+}
+
+void AddressSpace::SetGpuBackingProvider(GpuBackingProvider* provider) {
+    impl->SetProvider(provider);
 }
 #endif
 

@@ -14,6 +14,32 @@ namespace Core {
 
 bool IsUmaSharedBackingRequested();
 
+/// UMA E3V: SHADPS4_UMA_SHARED_BACKING=1 plus SHADPS4_UMA_E3V=local|export (Linux RADV only).
+/// Chunks of guest physical memory become driver-owned GPU memory when first mapped.
+enum class UmaE3vMode { Off, Local, Export };
+UmaE3vMode UmaE3vRequested();
+
+#ifdef __linux__
+/**
+ * UMA E3V: owner of driver-allocated chunks of the guest physical backing.
+ *
+ * A chunk that no guest mapping has used yet can be promoted: the provider allocates GPU memory
+ * for it, maps that memory over the canonical view (BackingBase() + chunk offset) and copies the
+ * memfd contents in. From then on every CPU view of the chunk is a view of the GPU memory, and
+ * the memfd range is no longer used. Chunks are never demoted. Called with the AddressSpace
+ * mapping lock held.
+ */
+class GpuBackingProvider {
+public:
+    virtual ~GpuBackingProvider() = default;
+    [[nodiscard]] virtual u64 ChunkSize() const noexcept = 0;
+    /// Returns false to keep the chunk on the memfd.
+    virtual bool Promote(u64 index, u8* canonical, int memfd) = 0;
+    /// Maps [offset, offset + size) of promoted chunk `index` at `address` with PROT_* `prot`.
+    virtual bool MapPiece(u64 index, u64 offset, u64 size, void* address, int prot) = 0;
+};
+#endif
+
 enum class MemoryPermission : u32 {
     None = 0,
     Read = 1 << 0,
@@ -54,6 +80,10 @@ public:
 #ifdef __linux__
     // Borrowed descriptor for the canonical memfd. AddressSpace owns its lifetime.
     [[nodiscard]] int GetBackingFd() const noexcept;
+
+    /// UMA E3V: attach (or detach with nullptr) the owner of driver-allocated chunks. Chunks
+    /// that guest mappings used before attachment stay on the memfd.
+    void SetGpuBackingProvider(GpuBackingProvider* provider);
 #endif
 
     [[nodiscard]] VAddr SystemManagedVirtualBase() noexcept {

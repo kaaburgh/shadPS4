@@ -12,9 +12,12 @@
 #include <string_view>
 
 #ifdef __linux__
+#include <dirent.h>
 #include <fcntl.h>
+#include <linux/fs.h>
 #include <linux/udmabuf.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
 #include <unistd.h>
 #endif
 
@@ -22,6 +25,7 @@
 #include "common/div_ceil.h"
 #include "common/logging/log.h"
 #include "common/scope_exit.h"
+#include "core/emulator_settings.h"
 #include "core/memory.h"
 #include "video_core/buffer_cache/buffer.h"
 #include "video_core/buffer_cache/shared_backing.h"
@@ -74,7 +78,21 @@ SharedBacking::SharedBacking(const Vulkan::Instance& instance_, Core::MemoryMana
     backing_base = address_space.BackingBase();
 #ifdef __linux__
     if (instance.GetDriverID() == vk::DriverId::eMesaRadv) {
-        if (!InitDmaBuf(address_space.GetBackingFd(), address_space.GetBackingSize())) {
+        const bool e3v = Core::UmaE3vRequested() != Core::UmaE3vMode::Off;
+        const char* e3v_only_env = std::getenv("SHADPS4_UMA_E3V_ONLY");
+        const bool e3v_only = e3v && e3v_only_env && std::string_view{e3v_only_env} == "1";
+        const bool dma_buf =
+            !e3v_only && InitDmaBuf(address_space.GetBackingFd(), address_space.GetBackingSize());
+        if (!dma_buf) {
+            if (!e3v) {
+                return;
+            }
+            // E3V without the E3 importer: chunks that are not promoted use the mirror.
+            backend = Backend::Mirror;
+            chunk_size = DmaBufSizeOption("SHADPS4_UMA_DMABUF_CHUNK_MB", DmaBufChunkBytes);
+            backing_size = Common::AlignDown(address_space.GetBackingSize(), 1_MB);
+        }
+        if (e3v && !InitE3v(address_space, memory.GetTotalDirectSize()) && !dma_buf) {
             return;
         }
     } else
@@ -175,6 +193,9 @@ SharedBacking::~SharedBacking() {
 }
 
 void SharedBacking::Release() {
+#ifdef __linux__
+    ReleaseE3v();
+#endif
     // Each Chunk destroys its buffer before freeing the imported memory.
     const bool was_enabled = enabled.exchange(false, std::memory_order_relaxed);
     if (requested && (was_enabled || !chunks.empty())) {
@@ -217,6 +238,20 @@ std::optional<std::pair<Buffer*, u64>> SharedBacking::Lookup(PAddr phys_addr, u6
     if ((phys_addr + size - 1) / chunk_size != index) {
         return std::nullopt;
     }
+#ifdef __linux__
+    if (gpu_chunks) {
+        if (const GpuChunk* gpu = gpu_chunks[index].load(std::memory_order_acquire)) {
+            if (e3v_lookups.fetch_add(1, std::memory_order_relaxed) == 0) {
+                LOG_INFO(Render_Vulkan, "UMA E3V: first lookup served by chunk {} ({:#x})", index,
+                         phys_addr);
+            }
+            return std::make_pair(gpu->buffer.get(), phys_addr % chunk_size);
+        }
+    }
+#endif
+    if (backend == Backend::Mirror) {
+        return std::nullopt;
+    }
     Chunk* chunk = GetChunk(index);
     if (!chunk) {
         return std::nullopt;
@@ -225,7 +260,11 @@ std::optional<std::pair<Buffer*, u64>> SharedBacking::Lookup(PAddr phys_addr, u6
 }
 
 bool SharedBacking::OverlapsImported(PAddr phys_addr, u64 size) const {
-    if (live_chunks == 0 || size == 0 || phys_addr >= backing_size) {
+    bool any_gpu = false;
+#ifdef __linux__
+    any_gpu = gpu_chunks != nullptr;
+#endif
+    if ((live_chunks == 0 && !any_gpu) || size == 0 || phys_addr >= backing_size) {
         return false;
     }
     const u64 end = phys_addr + std::min(size, backing_size - phys_addr);
@@ -233,9 +272,385 @@ bool SharedBacking::OverlapsImported(PAddr phys_addr, u64 size) const {
         if (chunks[index].buffer) {
             return true;
         }
+#ifdef __linux__
+        if (gpu_chunks && gpu_chunks[index].load(std::memory_order_acquire)) {
+            return true;
+        }
+#endif
     }
     return false;
 }
+
+#ifdef __linux__
+bool SharedBacking::InitE3v(Core::AddressSpace& address_space, u64 direct_size) {
+    e3v_mode = Core::UmaE3vRequested();
+    e3v_phys_limit = direct_size;
+    const bool local = e3v_mode == Core::UmaE3vMode::Local;
+    const auto fail = [&](std::string_view reason) {
+        LOG_WARNING(Render_Vulkan, "UMA E3V ({}): {}; E3V disabled", local ? "local" : "export",
+                    reason);
+        e3v_mode = Core::UmaE3vMode::Off;
+        return false;
+    };
+    if (local && !instance.IsMapMemoryPlacedSupported()) {
+        return fail("VK_EXT_map_memory_placed with memoryMapPlaced/memoryUnmapReserve unavailable");
+    }
+    if (!local && !instance.IsExternalMemoryDmaBufSupported()) {
+        return fail("DMA-BUF export unavailable");
+    }
+    if (chunk_size == 0 || chunk_size % 1_MB != 0) {
+        return fail(fmt::format("chunk size {:#x} is not a multiple of 1 MiB", chunk_size));
+    }
+    if (EmulatorSettings.IsUserfaultfdTracking()) {
+        // userfaultfd cannot register the VM_PFNMAP views of driver-owned memory.
+        return fail("userfaultfd memory tracking is enabled");
+    }
+    // The memory type: host-visible, coherent and cached system memory. On APUs the GPU reads
+    // it as fast as the other types, while uncached types make CPU reads ~100x slower.
+    const vk::ExternalMemoryBufferCreateInfo external_ci = {.handleTypes = DmaBufHandleType};
+    const vk::BufferCreateInfo buffer_ci = {
+        .pNext = local ? nullptr : &external_ci,
+        .size = chunk_size,
+        .usage = AllFlags,
+        .sharingMode = vk::SharingMode::eExclusive,
+    };
+    const auto device = instance.GetDevice();
+    auto [create_result, probe] = device.createBufferUnique(buffer_ci);
+    if (create_result != vk::Result::eSuccess) {
+        return fail(fmt::format("vkCreateBuffer: {}", vk::to_string(create_result)));
+    }
+    const auto reqs = device.getBufferMemoryRequirements(*probe);
+    constexpr auto Wanted = vk::MemoryPropertyFlagBits::eHostVisible |
+                            vk::MemoryPropertyFlagBits::eHostCoherent |
+                            vk::MemoryPropertyFlagBits::eHostCached;
+    const auto& types = instance.GetMemoryProperties().memoryTypes;
+    std::optional<u32> type;
+    for (u32 bits = reqs.memoryTypeBits; bits != 0; bits &= bits - 1) {
+        const u32 i = std::countr_zero(bits);
+        const auto flags = types[i].propertyFlags;
+        if ((flags & Wanted) == Wanted && !(flags & vk::MemoryPropertyFlagBits::eDeviceLocal) &&
+            !(flags & vk::MemoryPropertyFlagBits::eDeviceCoherentAMD)) {
+            type = i;
+            break;
+        }
+    }
+    if (!type) {
+        return fail(fmt::format("no cached host-visible type in {:#x}", reqs.memoryTypeBits));
+    }
+    e3v_memory_type = *type;
+    e3v_budget = DmaBufSizeOption("SHADPS4_UMA_E3V_BUDGET_MB", 1024_MB);
+    const u64 count = Common::DivCeil(backing_size, chunk_size);
+    gpu_chunks = std::make_unique<std::atomic<GpuChunk*>[]>(count);
+    e3v_address_space = &address_space;
+    address_space.SetGpuBackingProvider(this);
+    LOG_INFO(Render_Vulkan,
+             "UMA E3V enabled: mode={}, chunk_bytes={}, budget_bytes={}, memory_type={}, "
+             "e3_importer={}",
+             local ? "local" : "export", chunk_size, e3v_budget, e3v_memory_type, BackendName());
+    return true;
+}
+
+// Finds the DRM file and mmap offset of the placed mapping at `address` (RADV maps a BO by
+// mmap of its own DRM file at the BO's offset). Only that file may map the offset again, so
+// the descriptor is the one an mmap of the offset succeeds on.
+bool SharedBacking::FindDrmMapping(void* address, u64* offset) {
+    const int maps = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+    if (maps < 0) {
+        return false;
+    }
+    char name[256] = {};
+    procmap_query query = {};
+    query.size = sizeof(query);
+    query.query_addr = reinterpret_cast<u64>(address);
+    query.vma_name_addr = reinterpret_cast<u64>(name);
+    query.vma_name_size = sizeof(name);
+    const int r = ioctl(maps, PROCMAP_QUERY, &query);
+    close(maps);
+    if (r != 0 || query.vma_start != reinterpret_cast<u64>(address) ||
+        std::string_view{name}.substr(0, 9) != "/dev/dri/") {
+        LOG_WARNING(Render_Vulkan, "UMA E3V: PROCMAP_QUERY at {}: r={} name='{}'",
+                    fmt::ptr(address), r, name);
+        return false;
+    }
+    *offset = query.vma_offset;
+    if (drm_fd >= 0) {
+        return true;
+    }
+    DIR* dir = opendir("/proc/self/fd");
+    if (!dir) {
+        return false;
+    }
+    while (const dirent* entry = readdir(dir)) {
+        const int fd = std::atoi(entry->d_name);
+        char target[256] = {};
+        const auto link = fmt::format("/proc/self/fd/{}", fd);
+        const ssize_t n = readlink(link.c_str(), target, sizeof(target) - 1);
+        if (n <= 0 || std::string_view{target, static_cast<size_t>(n)} != name) {
+            continue;
+        }
+        void* test = mmap(nullptr, 4096, PROT_READ, MAP_SHARED, fd, static_cast<off_t>(*offset));
+        if (test != MAP_FAILED) {
+            munmap(test, 4096);
+            drm_fd = fcntl(fd, F_DUPFD_CLOEXEC, 0);
+            break;
+        }
+    }
+    closedir(dir);
+    return drm_fd >= 0;
+}
+
+bool SharedBacking::Promote(u64 index, u8* canonical, int memfd) {
+    const u64 base = index * chunk_size;
+    if (e3v_mode == Core::UmaE3vMode::Off || base >= backing_size) {
+        return false;
+    }
+    const u64 size = std::min(chunk_size, backing_size - base);
+    if (base + size > e3v_phys_limit) {
+        // Flexible memory follows direct memory in the backing; the PS4 GPU does not use it.
+        return false;
+    }
+    const bool local = e3v_mode == Core::UmaE3vMode::Local;
+    const auto fail = [&](std::string_view operation, std::string_view reason) {
+        ++e3v_refusals;
+        LOG_WARNING(Render_Vulkan, "UMA E3V: chunk {} ({:#x}) stays on the memfd: {}: {}", index,
+                    base, operation, reason);
+        return false;
+    };
+    if (size > e3v_budget - std::min(e3v_budget, e3v_bytes)) {
+        if (e3v_refusals == 0) {
+            LOG_WARNING(Render_Vulkan, "UMA E3V: budget of {} bytes exhausted", e3v_budget);
+        }
+        ++e3v_refusals;
+        return false;
+    }
+    const auto device = instance.GetDevice();
+    const vk::ExternalMemoryBufferCreateInfo external_ci = {.handleTypes = DmaBufHandleType};
+    const vk::BufferCreateInfo buffer_ci = {
+        .pNext = local ? nullptr : &external_ci,
+        .size = size,
+        .usage = AllFlags,
+        .sharingMode = vk::SharingMode::eExclusive,
+    };
+    auto [create_result, buffer] = device.createBufferUnique(buffer_ci);
+    if (create_result != vk::Result::eSuccess) {
+        return fail("vkCreateBuffer", vk::to_string(create_result));
+    }
+    const vk::ExportMemoryAllocateInfo export_info = {.handleTypes = DmaBufHandleType};
+    const vk::MemoryAllocateFlagsInfo flags_info = {
+        .pNext = local ? nullptr : &export_info,
+        .flags = vk::MemoryAllocateFlagBits::eDeviceAddress,
+    };
+    auto [alloc_result, memory] = device.allocateMemoryUnique(vk::MemoryAllocateInfo{
+        .pNext = &flags_info,
+        .allocationSize = size,
+        .memoryTypeIndex = e3v_memory_type,
+    });
+    if (alloc_result != vk::Result::eSuccess) {
+        return fail("vkAllocateMemory", vk::to_string(alloc_result));
+    }
+    if (const auto r = device.bindBufferMemory(*buffer, *memory, 0); r != vk::Result::eSuccess) {
+        return fail("vkBindBufferMemory", vk::to_string(r));
+    }
+    const auto address = device.getBufferAddress(vk::BufferDeviceAddressInfo{.buffer = *buffer});
+    auto chunk = std::make_unique<GpuChunk>();
+    chunk->size = size;
+    if (local) {
+        // A placed map at scratch addresses reveals RADV's DRM file and the BO's offset. The
+        // unmap keeps the range reserved, so no other mapping can appear there before munmap.
+        void* scratch =
+            mmap(nullptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (scratch == MAP_FAILED) {
+            return fail("scratch reservation", strerror(errno));
+        }
+        const vk::MemoryMapPlacedInfoEXT placed = {.pPlacedAddress = scratch};
+        auto [map_result, data] = device.mapMemory2KHR(vk::MemoryMapInfo{
+            .pNext = &placed,
+            .flags = vk::MemoryMapFlagBits::ePlacedEXT,
+            .memory = *memory,
+            .offset = 0,
+            .size = VK_WHOLE_SIZE,
+        });
+        const bool found = map_result == vk::Result::eSuccess && data == scratch &&
+                           FindDrmMapping(scratch, &chunk->drm_offset);
+        if (map_result == vk::Result::eSuccess) {
+            (void)device.unmapMemory2KHR(vk::MemoryUnmapInfo{
+                .flags = vk::MemoryUnmapFlagBits::eReserveEXT,
+                .memory = *memory,
+            });
+        }
+        munmap(scratch, size);
+        if (!found) {
+            return fail("placed map", map_result == vk::Result::eSuccess
+                                          ? "DRM file or offset not found"
+                                          : vk::to_string(map_result));
+        }
+    } else {
+        auto [fd_result, fd] = device.getMemoryFdKHR(vk::MemoryGetFdInfoKHR{
+            .memory = *memory,
+            .handleType = DmaBufHandleType,
+        });
+        if (fd_result != vk::Result::eSuccess) {
+            return fail("vkGetMemoryFdKHR", vk::to_string(fd_result));
+        }
+        chunk->dmabuf_fd = fd;
+    }
+    chunk->memory = std::move(memory);
+    chunk->buffer = std::make_unique<Buffer>(instance, base, size, std::move(buffer), address,
+                                             fmt::format("UMA E3V chunk {:#x}", base));
+    const auto drop = [&](std::string_view operation, std::string_view reason) {
+        if (chunk->dmabuf_fd >= 0) {
+            close(chunk->dmabuf_fd);
+        }
+        return fail(operation, reason);
+    };
+    // Copy what the memfd holds into a scratch view of the new memory first, so that any failure
+    // leaves the canonical view and the memfd untouched.
+    auto* scratch = static_cast<u8*>(
+        mmap(nullptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0));
+    if (scratch == MAP_FAILED) {
+        return drop("scratch view", strerror(errno));
+    }
+    if (!MapChunkPiece(*chunk, 0, size, scratch, PROT_READ | PROT_WRITE)) {
+        munmap(scratch, size);
+        return drop("scratch view", strerror(errno));
+    }
+    u64 copied = 0;
+    const char* copy_error = nullptr;
+    const auto seek = [&](u64 pos, int whence, u64* out) {
+        const off_t r = lseek(memfd, static_cast<off_t>(base + pos), whence);
+        if (r < 0) {
+            if (errno != ENXIO) {
+                copy_error = "lseek";
+                return false;
+            }
+            *out = size; // ENXIO: no data after pos (SEEK_DATA)
+            return true;
+        }
+        *out = std::min<u64>(size, static_cast<u64>(r) - base);
+        return true;
+    };
+    for (u64 pos = 0; pos < size && !copy_error;) {
+        u64 data_pos{}, hole_pos{};
+        if (!seek(pos, SEEK_DATA, &data_pos)) {
+            break;
+        }
+        if (data_pos > pos) {
+            std::memset(scratch + pos, 0, data_pos - pos);
+        }
+        if (data_pos >= size || !seek(data_pos, SEEK_HOLE, &hole_pos)) {
+            break;
+        }
+        for (u64 at = data_pos; at < hole_pos;) {
+            const ssize_t n =
+                pread(memfd, scratch + at, hole_pos - at, static_cast<off_t>(base + at));
+            if (n < 0 && errno == EINTR) {
+                continue;
+            }
+            if (n <= 0) {
+                copy_error = "pread";
+                break;
+            }
+            at += static_cast<u64>(n);
+        }
+        copied += hole_pos - data_pos;
+        pos = hole_pos;
+    }
+    if (copy_error) {
+        const int error = errno;
+        munmap(scratch, size);
+        return drop(copy_error, strerror(error));
+    }
+    // Move the canonical view onto the new memory: mremap of the scratch view replaces the
+    // memfd view atomically for other threads.
+    if (mremap(scratch, size, size, MREMAP_MAYMOVE | MREMAP_FIXED, canonical) != canonical) {
+        const int error = errno;
+        munmap(scratch, size);
+        return drop("canonical view", strerror(error));
+    }
+    if (fallocate(memfd, FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE, static_cast<off_t>(base),
+                  static_cast<off_t>(size)) != 0) {
+        LOG_WARNING(Render_Vulkan, "UMA E3V: punching chunk {} out of the memfd: {}", index,
+                    strerror(errno));
+    }
+    gpu_chunk_storage.push_back(std::move(chunk));
+    GpuChunk* gpu = gpu_chunk_storage.back().get();
+    // Publish last: Lookup and MapPiece see the chunk only once its contents are in place.
+    gpu_chunks[index].store(gpu, std::memory_order_release);
+    e3v_bytes += size;
+    ++e3v_promotions;
+    LOG_INFO(Render_Vulkan,
+             "UMA E3V: promoted chunk {} physical={:#x} size={} copied={} mode={} "
+             "drm_offset={:#x} live_bytes={}",
+             index, base, size, copied, local ? "local" : "export", gpu->drm_offset, e3v_bytes);
+    return true;
+}
+
+bool SharedBacking::MapPiece(u64 index, u64 offset, u64 size, void* address, int prot) {
+    const GpuChunk* chunk =
+        gpu_chunks ? gpu_chunks[index].load(std::memory_order_acquire) : nullptr;
+    return chunk && MapChunkPiece(*chunk, offset, size, address, prot);
+}
+
+bool SharedBacking::MapChunkPiece(const GpuChunk& chunk, u64 offset, u64 size, void* address,
+                                  int prot) {
+    if (offset + size > chunk.size) {
+        return false;
+    }
+    if (chunk.dmabuf_fd >= 0) {
+        return mmap(address, size, prot, MAP_SHARED | MAP_FIXED, chunk.dmabuf_fd,
+                    static_cast<off_t>(offset)) == address;
+    }
+    // drm_gem_mmap maps a BO only from its start: map it whole, keep the piece, drop the rest.
+    auto* whole = static_cast<u8*>(
+        mmap(nullptr, chunk.size, prot, MAP_SHARED, drm_fd, static_cast<off_t>(chunk.drm_offset)));
+    if (whole == MAP_FAILED) {
+        return false;
+    }
+    void* moved = mremap(whole + offset, size, size, MREMAP_MAYMOVE | MREMAP_FIXED, address);
+    if (offset != 0) {
+        munmap(whole, offset);
+    }
+    if (offset + size < chunk.size) {
+        munmap(whole + offset + size, chunk.size - offset - size);
+    }
+    if (moved != address) {
+        munmap(whole + offset, size);
+        return false;
+    }
+    return true;
+}
+
+void SharedBacking::ReleaseE3v() {
+    if (!e3v_address_space) {
+        return;
+    }
+    // Detach first: later guest maps of promoted chunks cannot be served after this.
+    e3v_address_space->SetGpuBackingProvider(nullptr);
+    e3v_address_space = nullptr;
+    LOG_INFO(Render_Vulkan,
+             "UMA E3V summary: mode={}, promotions={}, refusals={}, live_bytes={}, lookups={}",
+             e3v_mode == Core::UmaE3vMode::Local ? "local" : "export", e3v_promotions, e3v_refusals,
+             e3v_bytes, e3v_lookups.load());
+    // CPU views keep their BOs alive (an mmap holds a reference), so guest memory stays
+    // readable; only the Vulkan objects go away.
+    const u64 count = Common::DivCeil(backing_size, chunk_size);
+    for (u64 i = 0; i < count; ++i) {
+        gpu_chunks[i].store(nullptr, std::memory_order_relaxed);
+    }
+    for (auto& chunk : gpu_chunk_storage) {
+        chunk->buffer.reset();
+        chunk->memory.reset();
+        if (chunk->dmabuf_fd >= 0) {
+            close(chunk->dmabuf_fd);
+        }
+    }
+    gpu_chunk_storage.clear();
+    gpu_chunks.reset();
+    if (drm_fd >= 0) {
+        close(std::exchange(drm_fd, -1));
+    }
+}
+#endif
 
 SharedBacking::Chunk* SharedBacking::GetChunk(u64 index) {
     auto& chunk = chunks[index];

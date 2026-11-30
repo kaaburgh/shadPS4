@@ -366,6 +366,20 @@ bool Instance::CreateDevice() {
         add_extension(VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME)) {
         external_memory_dma_buf = add_extension(VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME);
     }
+    // UMA E3V local mode: placed maps of driver-owned guest memory.
+    if (Core::UmaE3vRequested() == Core::UmaE3vMode::Local &&
+        driver_id == vk::DriverId::eMesaRadv &&
+        std::ranges::find(available_extensions, VK_EXT_MAP_MEMORY_PLACED_EXTENSION_NAME) !=
+            available_extensions.end()) {
+        const auto placed_chain =
+            physical_device.getFeatures2<vk::PhysicalDeviceFeatures2,
+                                         vk::PhysicalDeviceMapMemoryPlacedFeaturesEXT>();
+        const auto& placed = placed_chain.get<vk::PhysicalDeviceMapMemoryPlacedFeaturesEXT>();
+        if (placed.memoryMapPlaced && placed.memoryUnmapReserve &&
+            add_extension(VK_KHR_MAP_MEMORY_2_EXTENSION_NAME)) {
+            map_memory_placed = add_extension(VK_EXT_MAP_MEMORY_PLACED_EXTENSION_NAME);
+        }
+    }
 #endif
     external_memory_host = add_extension(VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME);
     if (external_memory_host) {
@@ -575,6 +589,10 @@ bool Instance::CreateDevice() {
         vk::PhysicalDeviceShaderClockFeaturesKHR{
             .shaderSubgroupClock = shader_clock_features.shaderSubgroupClock,
         },
+        vk::PhysicalDeviceMapMemoryPlacedFeaturesEXT{
+            .memoryMapPlaced = true,
+            .memoryUnmapReserve = true,
+        },
     };
 
     if (!custom_border_color) {
@@ -625,6 +643,9 @@ bool Instance::CreateDevice() {
     }
     if (!shader_clock) {
         device_chain.unlink<vk::PhysicalDeviceShaderClockFeaturesKHR>();
+    }
+    if (!map_memory_placed) {
+        device_chain.unlink<vk::PhysicalDeviceMapMemoryPlacedFeaturesEXT>();
     }
 
     auto [device_result, dev] = physical_device.createDeviceUnique(device_chain.get());

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "common/types.h"
+#include "core/address_space.h"
 #include "video_core/renderer_vulkan/vk_common.h"
 
 namespace Vulkan {
@@ -35,8 +36,21 @@ struct Buffer;
  *
  * Opt-in with SHADPS4_UMA_SHARED_BACKING=1. Used from the CP thread only, except IsEnabled,
  * which any thread may call.
+ *
+ * UMA E3V (SHADPS4_UMA_E3V=local|export, Linux RADV): the inverse ownership. A chunk that no
+ * guest mapping has used yet becomes ordinary Vulkan memory when the guest first maps it, and
+ * the CPU views of the chunk are views of that memory (Core::GpuBackingProvider). "local"
+ * allocations are not exportable, so RADV gives them VM_ALWAYS_VALID and keeps them out of the
+ * per-submit BO list; extra CPU views use RADV's own DRM file, found through a placed map.
+ * "export" allocations are exported as dma-buf and the CPU maps the dma-buf. Chunks that were
+ * mapped before, or beyond the E3V budget, keep the E3 path. Promote and MapPiece run on guest
+ * threads under the AddressSpace lock; Lookup reads published chunks with acquire loads.
  */
-class SharedBacking {
+class SharedBacking
+#ifdef __linux__
+    : public Core::GpuBackingProvider
+#endif
+{
 public:
     explicit SharedBacking(const Vulkan::Instance& instance, Core::MemoryManager& memory);
     ~SharedBacking();
@@ -60,7 +74,41 @@ public:
     // Inspect existing imports without triggering one.
     [[nodiscard]] bool OverlapsImported(PAddr phys_addr, u64 size) const;
 
+#ifdef __linux__
+    // Core::GpuBackingProvider (UMA E3V).
+    [[nodiscard]] u64 ChunkSize() const noexcept override {
+        return chunk_size;
+    }
+    bool Promote(u64 index, u8* canonical, int memfd) override;
+    bool MapPiece(u64 index, u64 offset, u64 size, void* address, int prot) override;
+#endif
+
 private:
+#ifdef __linux__
+    struct GpuChunk {
+        vk::UniqueDeviceMemory memory;
+        std::unique_ptr<Buffer> buffer;
+        int dmabuf_fd{-1}; // export: the dma-buf the CPU maps
+        u64 drm_offset{};  // local: mmap offset of the BO in RADV's DRM file
+        u64 size{};
+    };
+    bool InitE3v(Core::AddressSpace& address_space, u64 direct_size);
+    bool MapChunkPiece(const GpuChunk& chunk, u64 offset, u64 size, void* address, int prot);
+    bool FindDrmMapping(void* address, u64* offset);
+    void ReleaseE3v();
+    Core::UmaE3vMode e3v_mode{Core::UmaE3vMode::Off};
+    Core::AddressSpace* e3v_address_space{};
+    std::unique_ptr<std::atomic<GpuChunk*>[]> gpu_chunks;
+    std::vector<std::unique_ptr<GpuChunk>> gpu_chunk_storage;
+    int drm_fd{-1}; // local: our duplicate of RADV's DRM file descriptor
+    u32 e3v_memory_type{};
+    u64 e3v_budget{};
+    u64 e3v_phys_limit{};
+    u64 e3v_bytes{};
+    u64 e3v_promotions{};
+    u64 e3v_refusals{};
+    std::atomic<u64> e3v_lookups{};
+#endif
     struct Chunk {
         vk::UniqueDeviceMemory memory;
         std::unique_ptr<Buffer> buffer;
