@@ -1,0 +1,12 @@
+2026-11-30 20:43:15 build arena-rel 627841799426f66718094b6080d4df38324f34ba ipo=ON
+2026-11-30 21:41:30 built arena-rel in 3416 s (ipo=ON)
+2026-11-30 21:41:30 build stack-rel ddc3d4b3b87973053685ed260eb108d36344bbe3 ipo=ON
+2026-11-30 21:42:22 built stack-rel in 48 s (ipo=ON)
+2026-11-30 21:42:22 large series arena-rel rep 1
+2026-11-30 21:45:09 large series arena-rel rep 2
+2026-11-30 21:47:49 large series arena-rel rep 3
+2026-11-30 21:50:28 open-test matrix arena-rel
+2026-11-30 21:53:41 build stack-prs-rel ca9db43f6b2efc1262f9a043c884bda1e69ce673 ipo=ON
+2026-11-30 22:14:35 built stack-prs-rel in 1250 s (ipo=ON)
+2026-11-30 22:14:35 open-test stack-prs-rel
+2026-11-30 22:16:09 DONE

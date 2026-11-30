@@ -1,0 +1,40 @@
+buffer_compute_roundtrip mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=buffer_compute_roundtrip status=PASS words=16384 bytes=65536 dispatch=256x1x1 checksum=42584dc5 dcb_bytes=1200
+buffer_cpu_rewrite mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=buffer_cpu_rewrite status=PASS passes=3 pages=16 rewritten=4+4 checksum=4c6b874e
+buffer_granularity_matrix mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=buffer_granularity_matrix status=PASS cases=15 generations=3 checksum=34365ad5
+buffer_page_false_sharing mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=buffer_page_false_sharing status=PASS cases=4 region_words=256 checksum=2b7b23d2
+buffer_pingpong mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=buffer_pingpong status=PASS generations=8 words=16384 bytes_per_part=65536 handoffs=16 checksum=5a2c75c5 dcb_bytes=1200
+cond_exec_gpu_predicate mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=cond_exec_gpu_predicate status=PASS cases=4
+dma_alias_order mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=dma_alias_order status=FAIL reason=a_dispatch_after_fill case=contiguous_fill index=0 expected=22222222 got=31313131 failed_cases=4 failed=contiguous_fill,contiguous_copy,noncontiguous_fill,noncontiguous_copy
+dma_mixed_endpoints mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=dma_mixed_endpoints status=PASS cases=3
+dma_order mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=dma_order status=PASS cases=4
+fallback_in_shared mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=fallback_in_shared status=PASS cases=3
+game_update_overlay mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=game_update_overlay status=PASS overlay=none
+gpu_solid_rt mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=gpu_solid_rt status=PASS samples=16 expected=ffffffff pitch=64 rt_bytes=16384 dcb_bytes=1524
+hle_audio_queue mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_audio_queue status=PASS frames=288000 elapsed_us=5989819
+hle_avplayer_frame mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_avplayer_frame status=FAIL reason=no_video_txt
+hle_ime mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: 
+hle_language mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_language status=FAIL reason=no_expect_file
+hle_playgo mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_playgo status=PASS cases=3
+hle_png mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_png status=PASS cases=18
+hle_rtc mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_rtc status=PASS cases=6
+hle_shareplay_remoteplay mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_shareplay_remoteplay status=PASS cases=4
+hle_trophy_lifecycle mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_trophy_lifecycle status=PASS cases=5
+hle_trophy_metadata mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_trophy_metadata status=PASS cases=6
+hle_trophy_popup mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_trophy_popup status=PASS cases=3
+hle_video_recording mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=hle_video_recording status=PASS cases=4
+image_buffer_alias mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=image_buffer_alias status=PASS cases=7 pitch=64 checksum=af8a198a
+image_source_same_submit mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=image_source_same_submit status=PASS cases=2
+kernel_clocks mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=kernel_clocks status=PASS cases=3
+kernel_memory_size mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=kernel_memory_size status=PASS direct=0x120000000 neo=0 flexible=0x1bde4000 flexible_mapped=0x1b000000
+loader_procparam mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=loader_procparam status=PASS sdk_version=0x01000051
+map_unmap_reuse mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=map_unmap_reuse status=PASS lifetimes=3 transitions=remap_keep,release_reuse same_direct_memory=1 checksum=3dcee01d
+ordered_async_handoff mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=ordered_async_handoff status=PASS rounds=4 queued_ahead=4 checksum=1a2b04a7
+patch_lookup mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=patch_lookup status=FAIL reason=no_expect_file
+physical_alias mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=physical_alias status=FAIL reason=gpu_stale_alias case=cpu_to_gpu_again index=0 expected=cd28e299 got=f6f86569 failed_cases=3 failed=cpu_to_gpu_again,gpu_to_cpu,gpu_to_gpu
+pm4_controls mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=pm4_controls status=PASS cases=6
+present_transfer mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=present_transfer status=PASS flips=300
+rt_buffer_order mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=rt_buffer_order status=PASS cases=6
+shader_alu mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=shader_alu status=FAIL reason=mismatch case=f32_v index=17082 expected=00800000 got=00000000 failed_cases=1 failed=f32_v
+tiled_rt_buffer_read mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=tiled_rt_buffer_read status=PASS cases=5
+uma_churn mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=uma_churn status=PASS generations=16 pages=1024 remaps=3 digest=30e87670
+write_data_order mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=write_data_order status=PASS cases=6
