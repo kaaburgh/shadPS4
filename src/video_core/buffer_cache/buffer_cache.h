@@ -143,6 +143,12 @@ public:
     /// Synchronizes all buffers needed for DMA.
     void SynchronizeDmaBuffers();
 
+    /// Copies images that the GPU wrote after the buffer cache last copied them: those that
+    /// contain the address, and for a written range every one it overlaps, so the write lands
+    /// on top of them. Call it before recording image layouts for the same work. Returns true
+    /// if it copied an image.
+    bool SynchronizeBufferStaleImages(VAddr device_addr, u64 size = 1, bool is_written = false);
+
     /// Commits pending sparse buffer memory binds. Must be called before every scheduler submit.
     void SubmitPendingArenaBinds(Vulkan::SubmitInfo& info);
 
@@ -170,6 +176,8 @@ private:
                            bool is_texel_buffer);
 
     bool SynchronizeMemoryFromImage(const Buffer* arena, VAddr device_addr, u32 size);
+
+    bool CopyImageToBuffer(Image& image, const Buffer* arena, u64 arena_offset);
 
     /// Returns the shared buffer and the offset of block_start in it when every block of
     /// [block_start, block_end) can be served from the guest physical backing.

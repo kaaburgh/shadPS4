@@ -464,6 +464,30 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
     bool uses_dma = false;
     u32 num_images = 0;
 
+    // A buffer can start in, or write over, memory that an image was rendered into. Copy such
+    // images before any image layout of this draw is recorded.
+    {
+        Common::RecursiveSharedLock lock{mapped_ranges_mutex};
+        for (const auto* stage : pipeline->GetStages()) {
+            if (!stage) {
+                continue;
+            }
+            for (const auto& desc : stage->buffers) {
+                if (desc.IsSpecial()) {
+                    continue;
+                }
+                const auto vsharp = desc.GetSharp(*stage);
+                const u64 size = vsharp.base_address != 0
+                                     ? MappedSize(vsharp.base_address, vsharp.GetSize())
+                                     : 0;
+                if (size != 0) {
+                    buffer_cache.SynchronizeBufferStaleImages(vsharp.base_address, size,
+                                                              desc.is_written);
+                }
+            }
+        }
+    }
+
     // Bind resource buffers and textures.
     Shader::Backend::Bindings binding{};
     push_data = MakeUserData(liverpool->regs);
@@ -1324,6 +1348,11 @@ void Rasterizer::FillBuffer(VAddr address, u32 num_bytes, u32 value, bool is_gds
                "FillBuffer address and size must be a multiple of 4 bytes");
     if (!is_gds) {
         texture_cache.ClearMeta(address);
+        // A copied image moves the fill to the GPU, so the images it covers are refreshed from
+        // the buffer cache instead of from the CPU write.
+        if (buffer_cache.SynchronizeBufferStaleImages(address, num_bytes, true)) {
+            texture_cache.InvalidateRangeFromGPU(address, num_bytes);
+        }
         // Shared or shareable regions may be in use by recorded work, also through another
         // guest VA, so fill them on the GPU timeline.
         if (!buffer_cache.IsRegionGpuModified(address, num_bytes) &&
@@ -1346,6 +1375,18 @@ void Rasterizer::FillBuffer(VAddr address, u32 num_bytes, u32 value, bool is_gds
 
 void Rasterizer::CopyBuffer(VAddr dst, VAddr src, u32 num_bytes, bool dst_gds, bool src_gds) {
     Scheduler::CensusCommandScope census_command{scheduler, 6};
+    bool copied_image = false;
+    if (!src_gds) {
+        copied_image |= buffer_cache.SynchronizeBufferStaleImages(src);
+    }
+    if (!dst_gds) {
+        copied_image |= buffer_cache.SynchronizeBufferStaleImages(dst, num_bytes, true);
+        // A copied image moves the copy to the GPU, so the images it covers are refreshed from
+        // the buffer cache instead of from the CPU write.
+        if (copied_image) {
+            texture_cache.InvalidateRangeFromGPU(dst, num_bytes);
+        }
+    }
     if (!dst_gds && !buffer_cache.IsRegionGpuModified(dst, num_bytes) &&
         !buffer_cache.IsRegionSharedOrShareable(dst, num_bytes)) {
         if (!src_gds && !buffer_cache.IsRegionGpuModified(src, num_bytes) &&
