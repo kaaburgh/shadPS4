@@ -1,0 +1,3 @@
+ba001311fdc0084410263a5424e383a5ccc54fd1224e5380adce2015d62ee5fb  open-test/out/uma_large_footprint/uma_large_footprint.elf
+7d1e5d8407f5ede962193e5a9dcfbfc96738de0cd8b299946910bb4b80cd031c  open-test/out/uma_large_footprint/assets/mix.comp.sb
+26bf812472f02852274b39b18ff9660aad5c3db5257c60d4a2db3600d53e83b9  open-test/out/uma_large_footprint/assets/transform.comp.sb

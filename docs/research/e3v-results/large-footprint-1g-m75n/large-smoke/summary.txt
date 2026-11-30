@@ -1,0 +1,6 @@
+uma_large_footprint mirror precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=uma_large_footprint status=PASS pool_mib=128 
+uma_large_footprint mirror disabled rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=0 shared_req=0 critical=0 :: SHADTEST name=uma_large_footprint status=FAIL 
+uma_large_footprint e3 precise rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=1 shared_req=1 critical=0 :: SHADTEST name=uma_large_footprint status=PASS pool_mib=128 
+uma_large_footprint e3 disabled rc=0 e3v_promotions=0 e3v_lookup=0 dmabuf_imports=1 shared_req=1 critical=0 :: SHADTEST name=uma_large_footprint status=FAIL 
+uma_large_footprint e3v-local precise rc=0 e3v_promotions=9 e3v_lookup=1 dmabuf_imports=0 shared_req=1 critical=0 :: SHADTEST name=uma_large_footprint status=PASS pool_mib=128 
+uma_large_footprint e3v-local disabled rc=0 e3v_promotions=9 e3v_lookup=1 dmabuf_imports=0 shared_req=1 critical=0 :: SHADTEST name=uma_large_footprint status=FAIL 
