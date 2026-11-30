@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <array>
-#include "common/uma_census.h"
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/elf_info.h"
+#include "common/uma_census.h"
 #include "core/emulator_settings.h"
 #include "core/file_sys/fs.h"
 #include "core/libraries/kernel/memory.h"
@@ -169,8 +169,8 @@ Common::CheckedWriteResult MemoryManager::TryWriteCompletion(VAddr address, u64 
     const auto& backing_pages = impl.BackingPages();
     std::array<u8*, 2> pieces{};
     u32 count = 0;
-    for (VAddr at = address; at < address + size; at = Common::AlignDown(at, GUEST_PAGE_SIZE) +
-                                                         GUEST_PAGE_SIZE) {
+    for (VAddr at = address; at < address + size;
+         at = Common::AlignDown(at, GUEST_PAGE_SIZE) + GUEST_PAGE_SIZE) {
         const auto* entry = backing_pages.find(at >> GUEST_PAGE_BITS);
         if (!entry || !*entry || count == pieces.size()) {
             return Common::CheckedWriteResult::Invalid;
@@ -180,7 +180,8 @@ Common::CheckedWriteResult MemoryManager::TryWriteCompletion(VAddr address, u64 
     const auto* source = reinterpret_cast<const u8*>(&value);
     VAddr at = address;
     for (u32 i = 0; i < count; ++i) {
-        const u64 bytes = std::min<u64>(address + size - at, GUEST_PAGE_SIZE - at % GUEST_PAGE_SIZE);
+        const u64 bytes =
+            std::min<u64>(address + size - at, GUEST_PAGE_SIZE - at % GUEST_PAGE_SIZE);
         UmaCensus::Emit(UmaCensus::Kind::BackingWrite, at, bytes, 0, 0, 0,
                         u64(pieces[i] - impl.BackingBase()), UmaCensus::origin_tag,
                         UmaCensus::origin_packet, 2);

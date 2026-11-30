@@ -150,7 +150,6 @@ void Liverpool::Stop() {
     }
 }
 
-
 void Liverpool::ProcessCeQueue() {
     auto& queue = mapped_queues[GfxQueueId];
     Task::Handle task{};
@@ -171,7 +170,6 @@ void Liverpool::ProcessCeQueue() {
         submit_cv.notify_all();
     }
 }
-
 
 void Liverpool::QueueScalar(VideoCore::Sync::ScalarCompletion action,
                             std::optional<VideoCore::Sync::CompletedPrefix> completed) {

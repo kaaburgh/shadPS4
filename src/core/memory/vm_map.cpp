@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/uma_census.h"
 #include "common/assert.h"
 #include "common/elf_info.h"
+#include "common/uma_census.h"
 #include "core/libraries/kernel/orbis_error.h"
 #include "core/memory/address_space.h"
 #include "core/memory/blockpool.h"
@@ -57,12 +57,11 @@ void CensusMap(const VmMapEntry& entry, VAddr addr, u64 size, u64 flags) {
 
 void CensusVma(const VmMapEntry& entry) {
     if (UmaCensus::Enabled()) {
-        UmaCensus::Emit(UmaCensus::Kind::Vma, entry.start, entry.Size(), 0, 0, 0, u64(entry.protection),
-                        0, 0, CensusType(entry));
+        UmaCensus::Emit(UmaCensus::Kind::Vma, entry.start, entry.Size(), 0, 0, 0,
+                        u64(entry.protection), 0, 0, CensusType(entry));
     }
 }
 } // Anonymous namespace
-
 
 enum class VmFindSpace : u32 {
     None = 0,

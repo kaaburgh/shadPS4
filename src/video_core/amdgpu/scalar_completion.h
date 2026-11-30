@@ -44,7 +44,8 @@ inline VideoCore::Sync::ScalarCompletion OwnScalar(const PM4CmdEventWriteEos& p)
 }
 inline VideoCore::Sync::ScalarCompletion OwnScalar(const PM4CmdReleaseMem& p) {
     if (p.data_sel == DataSelect::None || p.data_sel == DataSelect::GdsMemStore ||
-        !(p.int_sel == InterruptSelect::None || p.int_sel == InterruptSelect::DataAfterWriteConfirm ||
+        !(p.int_sel == InterruptSelect::None ||
+          p.int_sel == InterruptSelect::DataAfterWriteConfirm ||
           p.int_sel == InterruptSelect::IrqWhenWriteConfirm))
         UNREACHABLE_MSG("Unsupported ReleaseMem scalar/IRQ combination");
     return {.family = VideoCore::Sync::ScalarFamily::Release,
