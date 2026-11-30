@@ -100,11 +100,60 @@ void TextureCache::ProcessDownloadImages() {
         return;
     }
     for (const ImageId image_id : download_images) {
+        Image& image = slot_images[image_id];
+        // Guest memory receives the image, which is newer than the buffer cache's copy, so a CPU
+        // read must not download that copy over it.
+        if (True(image.flags & ImageFlagBits::BufferStale) &&
+            False(image.flags & ImageFlagBits::Dirty)) {
+            buffer_cache.ReadEdgeImagePages(image);
+            DownloadImageMemory(image_id, DownloadMemoryFlags::DiscardBufferCache);
+            // Only mip 0 is written back.
+            if (image.info.resources.levels == 1) {
+                ClearBufferStale(image);
+            }
+            continue;
+        }
         DownloadImageMemory(image_id);
     }
     download_images.clear();
     scheduler.Finish();
     scheduler.PopPendingOperations();
+}
+
+void TextureCache::MarkBufferStale(Image& image) {
+    if (True(image.flags & ImageFlagBits::BufferStale) || image.info.num_samples > 1 ||
+        image.info.guest_address == 0) {
+        return;
+    }
+    image.flags |= ImageFlagBits::BufferStale;
+    std::scoped_lock lk{buffer_stale_mutex};
+    buffer_stale_ranges.Add(image.info.guest_address, image.info.guest_size);
+}
+
+void TextureCache::ClearBufferStale(Image& image) {
+    if (False(image.flags & ImageFlagBits::BufferStale)) {
+        return;
+    }
+    image.flags &= ~ImageFlagBits::BufferStale;
+    const VAddr address = image.info.guest_address;
+    const u64 size = image.info.guest_size;
+    // Keep the ranges of overlapping images that are still stale.
+    SmallVector<std::pair<VAddr, u64>, 4> stale_ranges;
+    ForEachImageInRegion(address, size, [&](ImageId, Image& other) {
+        if (True(other.flags & ImageFlagBits::BufferStale)) {
+            stale_ranges.emplace_back(other.info.guest_address, other.info.guest_size);
+        }
+    });
+    std::scoped_lock lk{buffer_stale_mutex};
+    buffer_stale_ranges.Subtract(address, size);
+    for (const auto& [stale_address, stale_size] : stale_ranges) {
+        buffer_stale_ranges.Add(stale_address, stale_size);
+    }
+}
+
+void TextureCache::InvalidateRangeFromGPU(VAddr address, size_t size) {
+    ForEachImageInRegion(address, size,
+                         [](ImageId, Image& image) { image.flags |= ImageFlagBits::GpuDirty; });
 }
 
 void TextureCache::DownloadImageMemory(ImageId image_id, DownloadMemoryFlags flags) {
@@ -730,6 +779,9 @@ ImageView& TextureCache::FindTexture(ImageId image_id, const ImageDesc& desc) {
         }
     }
     UpdateImage(image_id);
+    if (desc.type == BindingType::Storage) {
+        MarkBufferStale(image);
+    }
     return image.FindView(desc.view_info);
 }
 
@@ -767,6 +819,7 @@ ImageView& TextureCache::FindRenderTarget(ImageId image_id, const ImageDesc& des
     }
     image.usage.render_target = 1u;
     UpdateImage(image_id);
+    MarkBufferStale(image);
 
     // Register meta data for this color buffer
     const VAddr cmask_addr = desc.info.meta_info.cmask_addr;
@@ -928,6 +981,7 @@ void TextureCache::RefreshImage(Image& image) {
     }
 
     runtime.UploadImage(&image, buffer, image_copies);
+    ClearBufferStale(image);
 }
 
 vk::Sampler TextureCache::GetSampler(const AmdGpu::Sampler& sharp,
@@ -971,6 +1025,7 @@ void TextureCache::UnregisterImage(ImageId image_id) {
     Image& image = slot_images[image_id];
     ASSERT_MSG(True(image.flags & ImageFlagBits::Registered),
                "Trying to unregister an already unregistered image");
+    ClearBufferStale(image);
     image.flags &= ~ImageFlagBits::Registered;
     image.memory_usage_counter = nullptr;
     image_lru_cache.Free(image);
