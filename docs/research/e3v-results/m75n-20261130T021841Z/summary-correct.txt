@@ -1,0 +1,11 @@
+correct-export-cached.txt 14 PASS 0 FAIL
+correct-export-wc.txt 14 PASS 0 FAIL
+correct-gem-cached.txt 14 PASS 0 FAIL
+correct-local-cached.txt 14 PASS 0 FAIL
+correct-local-vram.txt 14 PASS 0 FAIL
+correct-local-wc.txt 14 PASS 0 FAIL
+correct-udmabuf-cached.txt 14 PASS 0 FAIL
+correct2-export-cached.txt 14 PASS 0 FAIL
+correct2-gem-cached.txt 14 PASS 0 FAIL
+correct2-local-cached.txt 14 PASS 0 FAIL
+correct2-udmabuf-cached.txt 14 PASS 0 FAIL

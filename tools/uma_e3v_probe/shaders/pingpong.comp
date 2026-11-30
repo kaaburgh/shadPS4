@@ -1,0 +1,20 @@
+#version 460
+#include "common.glsl"
+layout(local_size_x = 1) in;
+// One invocation. Round r = 1..rounds: spin until flag == r (CPU store), then ack = r.
+// Spinning is bounded by a global budget so the job can never hang the ring.
+// stats[0] = rounds completed, stats[1] = spins used, stats[2] = 1 if budget ran out.
+layout(push_constant) uniform P { uint64_t flag; uint64_t ack; uint64_t stats; uint rounds; uint budget; } p;
+void main() {
+    VU32 f = VU32(p.flag); VU32 a = VU32(p.ack); U32 st = U32(p.stats);
+    uint spins = 0u; uint done = 0u; bool out_of_budget = false;
+    for (uint r = 1u; r <= p.rounds && !out_of_budget; ++r) {
+        while (atomicOr(f.v[0], 0u) != r) {
+            if (++spins >= p.budget) { out_of_budget = true; break; }
+        }
+        if (out_of_budget) break;
+        atomicExchange(a.v[0], r);
+        done = r;
+    }
+    st.v[0] = done; st.v[1] = spins; st.v[2] = out_of_budget ? 1u : 0u;
+}

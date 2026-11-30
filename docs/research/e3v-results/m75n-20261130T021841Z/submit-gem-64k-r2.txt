@@ -1,0 +1,35 @@
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=submit_call_us value=12.2630 unit=us bos=0 bo_kib=64 p90=26.19 p99=27.97
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=121.1770 unit=us bos=0 bo_kib=64 p90=130.82 p99=136.04
+PERF backend=gem mem=cached metric=gpu_exec_us value=6.7200 unit=us bos=0 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=0.2500 unit=MiB bos=0 bo_kib=64
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=extra_alloc_us value=88.2250 unit=us bos=1 bo_kib=64 p90=88.2
+PERF backend=gem mem=cached metric=submit_call_us value=23.4340 unit=us bos=1 bo_kib=64 p90=26.87 p99=29.85
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=130.1930 unit=us bos=1 bo_kib=64 p90=135.96 p99=143.66
+PERF backend=gem mem=cached metric=gpu_exec_us value=7.0400 unit=us bos=1 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=0.3125 unit=MiB bos=1 bo_kib=64
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=extra_alloc_us value=95.1479 unit=us bos=16 bo_kib=64 p90=100.0
+PERF backend=gem mem=cached metric=submit_call_us value=21.2690 unit=us bos=16 bo_kib=64 p90=21.91 p99=47.74
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=127.3990 unit=us bos=16 bo_kib=64 p90=128.99 p99=156.12
+PERF backend=gem mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=16 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=1.2500 unit=MiB bos=16 bo_kib=64
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=extra_alloc_us value=77.6250 unit=us bos=64 bo_kib=64 p90=125.0
+PERF backend=gem mem=cached metric=submit_call_us value=50.4350 unit=us bos=64 bo_kib=64 p90=51.82 p99=61.89
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=156.0120 unit=us bos=64 bo_kib=64 p90=158.02 p99=177.09
+PERF backend=gem mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=64 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=4.2500 unit=MiB bos=64 bo_kib=64
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=extra_alloc_us value=92.9140 unit=us bos=256 bo_kib=64 p90=113.9
+PERF backend=gem mem=cached metric=submit_call_us value=152.0340 unit=us bos=256 bo_kib=64 p90=201.77 p99=345.70
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=247.5930 unit=us bos=256 bo_kib=64 p90=295.84 p99=442.81
+PERF backend=gem mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=256 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=16.2500 unit=MiB bos=256 bo_kib=64
+INFO device="AMD Radeon Vega 6 Graphics (RADV RAVEN)" driver=25.0.7 placed_align=4096
+PERF backend=gem mem=cached metric=extra_alloc_us value=69.5900 unit=us bos=512 bo_kib=64 p90=86.3
+PERF backend=gem mem=cached metric=submit_call_us value=367.2180 unit=us bos=512 bo_kib=64 p90=449.44 p99=560.12
+PERF backend=gem mem=cached metric=submit_roundtrip_us value=460.2210 unit=us bos=512 bo_kib=64 p90=539.65 p99=653.13
+PERF backend=gem mem=cached metric=gpu_exec_us value=7.2000 unit=us bos=512 bo_kib=64
+PERF backend=gem mem=cached metric=extra_gtt_mib value=32.2500 unit=MiB bos=512 bo_kib=64
