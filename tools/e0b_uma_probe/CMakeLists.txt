@@ -11,13 +11,13 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "e0b_uma_probe needs Linux (memfd, udmabuf, dma-buf)")
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT APPLE)
+    message(FATAL_ERROR "e0b_uma_probe supports Linux and macOS")
 endif()
 
 find_package(Vulkan REQUIRED)
 
-add_executable(e0b_uma_probe
+add_library(e0b_probe_objects OBJECT
     src/caps.cpp
     src/common.cpp
     src/env.cpp
@@ -29,5 +29,9 @@ add_executable(e0b_uma_probe
     src/report.cpp
     src/vk_ctx.cpp
 )
+target_link_libraries(e0b_probe_objects PRIVATE Vulkan::Vulkan)
+target_compile_options(e0b_probe_objects PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+add_executable(e0b_uma_probe $<TARGET_OBJECTS:e0b_probe_objects>)
 target_link_libraries(e0b_uma_probe PRIVATE Vulkan::Vulkan)
-target_compile_options(e0b_uma_probe PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+add_executable(e0b_guest_memory_check src/guest_mem_check.cpp src/guest_mem.cpp src/common.cpp)
+target_link_libraries(e0b_guest_memory_check PRIVATE Vulkan::Vulkan)
