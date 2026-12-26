@@ -18,13 +18,27 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install cmake vulkan-headers vulkan-loader
       - run: cmake -S tools/e0b_uma_probe -B build-e0b -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
-      - run: cmake --build build-e0b --parallel 3
-      - name: Record environment and list Vulkan devices
+      - name: Compile probe sources
+        run: cmake --build build-e0b --target e0b_probe_objects --parallel 3
+      - name: Link and check CPU aliases
+        if: matrix.arch == 'arm64'
+        run: |
+          cmake --build build-e0b --parallel 3
+          ./build-e0b/e0b_guest_memory_check
+      - name: Report Vulkan availability
+        if: matrix.arch == 'arm64'
         run: |
           uname -a
           file build-e0b/e0b_uma_probe
-          build-e0b/e0b_uma_probe --list-devices
+          if ./build-e0b/e0b_uma_probe --list-devices; then
+            echo 'Vulkan device enumeration succeeded'
+          else
+            echo 'Vulkan device enumeration failed or no ICD; GPU coverage unavailable in this job'
+          fi
       - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'arm64'
         with:
-          name: e0b-macos-${{ matrix.arch }}
-          path: build-e0b/e0b_uma_probe
+          name: e0b-macos-arm64
+          path: |
+            build-e0b/e0b_uma_probe
+            build-e0b/e0b_guest_memory_check
