@@ -11,8 +11,8 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "e0b_uma_probe needs Linux (memfd, udmabuf, dma-buf)")
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT APPLE)
+    message(FATAL_ERROR "e0b_uma_probe supports Linux and macOS")
 endif()
 
 find_package(Vulkan REQUIRED)

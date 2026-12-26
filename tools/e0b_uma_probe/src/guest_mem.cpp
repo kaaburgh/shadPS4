@@ -8,10 +8,15 @@
 #include <sstream>
 
 #include <fcntl.h>
+#if defined(__linux__)
 #include <linux/dma-buf.h>
 #include <linux/udmabuf.h>
+#endif
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#ifndef MAP_NORESERVE
+#define MAP_NORESERVE 0
+#endif
 #include <unistd.h>
 
 #include "common.h"
@@ -36,7 +41,14 @@ GuestMemory::~GuestMemory() {
 }
 
 bool GuestMemory::Create(uint64_t backing_size, uint64_t va_span, std::string* err) {
+#if defined(__APPLE__)
+    char name[64];
+    std::snprintf(name, sizeof(name), "/e0b_%d", getpid());
+    fd_ = shm_open(name, O_CREAT | O_EXCL | O_RDWR, 0600);
+    if (fd_ >= 0) shm_unlink(name);
+#else
     fd_ = memfd_create("e0b_backing_dmem", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+#endif
     if (fd_ < 0) {
         *err = Errno("memfd_create");
         return false;
@@ -46,11 +58,15 @@ bool GuestMemory::Create(uint64_t backing_size, uint64_t va_span, std::string* e
         return false;
     }
     size_ = backing_size;
+#if defined(__linux__)
     if (fcntl(fd_, F_ADD_SEALS, F_SEAL_SHRINK) == 0) {
         sealed_ = true;
     } else {
         seal_error_ = Errno("F_ADD_SEALS(F_SEAL_SHRINK)");
     }
+#else
+    seal_error_ = "seals are Linux-specific";
+#endif
     // Canonical mapping, 2 MiB aligned so host-pointer imports never trip over
     // minImportedHostPointerAlignment.
     constexpr uint64_t kAlign = 2 * MiB;
@@ -222,6 +238,7 @@ DmaBuf DmaBufSource::Single(uint64_t pa, uint64_t size) const {
         d.error = why_;
         return d;
     }
+#if defined(__linux__)
     udmabuf_create c{};
     c.memfd = static_cast<__u32>(gm_->Fd());
     c.flags = UDMABUF_FLAGS_CLOEXEC;
@@ -236,6 +253,10 @@ DmaBuf DmaBufSource::Single(uint64_t pa, uint64_t size) const {
     d.offset = 0;
     d.size = size;
     return d;
+#else
+    d.error = "udmabuf unsupported on macOS";
+    return d;
+#endif
 }
 
 DmaBuf DmaBufSource::List(const std::vector<std::pair<uint64_t, uint64_t>>& pieces) const {
@@ -244,6 +265,7 @@ DmaBuf DmaBufSource::List(const std::vector<std::pair<uint64_t, uint64_t>>& piec
         d.error = fake_ ? "UDMABUF_CREATE_LIST is not available in self-test mode" : why_;
         return d;
     }
+#if defined(__linux__)
     const size_t bytes = sizeof(udmabuf_create_list) + pieces.size() * sizeof(udmabuf_create_item);
     std::vector<uint8_t> storage(bytes);
     auto* head = reinterpret_cast<udmabuf_create_list*>(storage.data());
@@ -266,13 +288,23 @@ DmaBuf DmaBufSource::List(const std::vector<std::pair<uint64_t, uint64_t>>& piec
     d.offset = 0;
     d.size = total;
     return d;
+#else
+    (void)pieces;
+    d.error = "udmabuf unsupported on macOS";
+    return d;
+#endif
 }
 
 int DmaBufSync(int fd, bool start, bool read, bool write) {
+#if defined(__linux__)
     dma_buf_sync s{};
     s.flags = (start ? DMA_BUF_SYNC_START : DMA_BUF_SYNC_END) | (read ? DMA_BUF_SYNC_READ : 0) |
               (write ? DMA_BUF_SYNC_WRITE : 0);
     return ioctl(fd, DMA_BUF_IOCTL_SYNC, &s) == 0 ? 0 : errno;
+#else
+    (void)fd; (void)start; (void)read; (void)write;
+    return ENOTSUP;
+#endif
 }
 
 std::string ReadFileTrim(const std::string& path, std::string* err) {

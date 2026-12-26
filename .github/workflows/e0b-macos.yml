@@ -1,0 +1,30 @@
+name: E0b macOS probe
+on:
+  push:
+    branches: [research/macos-uma-probe]
+  pull_request:
+    paths: ['tools/e0b_uma_probe/**', '.github/workflows/e0b-macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install cmake vulkan-headers vulkan-loader
+      - run: cmake -S tools/e0b_uma_probe -B build-e0b -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
+      - run: cmake --build build-e0b --parallel 3
+      - name: Record environment and list Vulkan devices
+        run: |
+          uname -a
+          file build-e0b/e0b_uma_probe
+          build-e0b/e0b_uma_probe --list-devices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e0b-macos-${{ matrix.arch }}
+          path: build-e0b/e0b_uma_probe
